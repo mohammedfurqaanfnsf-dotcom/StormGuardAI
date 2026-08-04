@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Shelter & Evacuation Map</h2>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div id="map" style="height: 500px;"></div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const lat = {{ location.lat }};
+  const lon = {{ location.lon }};
+  const map = L.map('map').setView([lat, lon], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  L.marker([lat, lon]).addTo(map).bindPopup('Your current location').openPopup();
+
+  const shelters = {{ shelters|tojson }};
+  shelters.forEach(s => {
+    L.marker([s.lat, s.lon]).addTo(map).bindPopup(`<b>${s.name}</b><br>${s.address}`);
+  });
+});
+</script>
+{% endblock %}
