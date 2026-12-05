@@ -11,3 +11,5 @@ instance/
 *.sqlite
 *.sqlite3
 app/static/uploads/
+
+StormGuardAI-github/
