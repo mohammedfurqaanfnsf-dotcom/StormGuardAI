@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+  <div class="container-fluid py-3">
+    <h1 class="display-5 fw-bold">StormGuardAI</h1>
+    <p class="col-md-10 fs-5">AI-powered hyperlocal weather prediction and disaster early warning system for flood and storm risk detection.</p>
+    <a class="btn btn-primary btn-lg" href="/auth/register">Get Started</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Live Weather</h5><p>Fetch and store OpenWeather data.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>ML Risk Prediction</h5><p>Random Forest-based flood risk scoring.</p></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Alerts & Shelters</h5><p>Emergency alerts, nearby shelters, and response guidance.</p></div></div></div>
+</div>
+{% endblock %}

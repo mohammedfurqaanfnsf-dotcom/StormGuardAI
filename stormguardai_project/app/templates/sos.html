@@ -1,0 +1,1510 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   STORMGUARDAI SOS PAGE
+   ========================================================= */
+
+.sos-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 25px 0 70px;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.sos-hero {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 85% 15%,
+            rgba(255,255,255,.16),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #450a0a,
+            #991b1b,
+            #dc2626
+        );
+
+    color: white;
+
+    border-radius: 26px;
+
+    padding: 38px;
+
+    margin-bottom: 25px;
+
+    box-shadow:
+        0 18px 45px rgba(127,29,29,.25);
+}
+
+.sos-hero::after {
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    border: 30px solid rgba(255,255,255,.05);
+
+    border-radius: 50%;
+
+    right: -40px;
+    top: -50px;
+}
+
+.sos-icon {
+    font-size: 52px;
+    margin-bottom: 10px;
+}
+
+.sos-hero h1 {
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.sos-hero p {
+    color: #fecaca;
+    margin: 0;
+    font-size: 15px;
+}
+
+
+/* =========================================================
+   MAIN CARD
+   ========================================================= */
+
+.sos-card {
+    background: white;
+
+    border-radius: 23px;
+
+    padding: 32px;
+
+    border: 1px solid #fee2e2;
+
+    box-shadow:
+        0 12px 35px rgba(15,23,42,.10);
+}
+
+.sos-card h3 {
+    color: #0f172a;
+    font-weight: 900;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   LOCATION BOX
+   ========================================================= */
+
+.location-box {
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 18px;
+
+    padding: 22px;
+
+    margin-top: 25px;
+}
+
+.location-title {
+    font-size: 17px;
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.location-description {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   LOCATION STATUS
+   ========================================================= */
+
+.location-status {
+    padding: 15px 17px;
+
+    border-radius: 14px;
+
+    background: #fef2f2;
+
+    color: #991b1b;
+
+    font-size: 14px;
+
+    font-weight: 700;
+}
+
+.location-status.success {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.location-status.warning {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.location-status.error {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+
+/* =========================================================
+   DETECT BUTTON
+   ========================================================= */
+
+.detect-location-btn {
+    border: 2px solid #dc2626;
+
+    color: #dc2626;
+
+    background: white;
+
+    font-weight: 800;
+
+    border-radius: 50px;
+
+    padding: 10px 19px;
+
+    transition: .2s;
+}
+
+.detect-location-btn:hover {
+    background: #dc2626;
+    color: white;
+
+    transform: translateY(-1px);
+}
+
+.detect-location-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+
+/* =========================================================
+   COORDINATES
+   ========================================================= */
+
+.coordinate-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 12px;
+
+    margin-top: 15px;
+}
+
+.coordinate {
+    background: white;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 14px;
+
+    padding: 15px;
+}
+
+.coordinate-label {
+    display: block;
+
+    font-size: 10px;
+
+    color: #64748b;
+
+    text-transform: uppercase;
+
+    letter-spacing: .5px;
+
+    font-weight: 900;
+}
+
+.coordinate-value {
+    display: block;
+
+    margin-top: 5px;
+
+    font-size: 15px;
+
+    color: #0f172a;
+
+    font-weight: 900;
+
+    word-break: break-word;
+}
+
+
+/* =========================================================
+   GPS ACCURACY
+   ========================================================= */
+
+.accuracy-good {
+    color: #16a34a !important;
+}
+
+.accuracy-medium {
+    color: #d97706 !important;
+}
+
+.accuracy-poor {
+    color: #dc2626 !important;
+}
+
+
+/* =========================================================
+   FORM
+   ========================================================= */
+
+.form-section {
+    margin-top: 25px;
+}
+
+.form-label {
+    font-weight: 900;
+    color: #334155;
+}
+
+.form-control {
+    border-radius: 14px;
+
+    border: 1px solid #cbd5e1;
+
+    padding: 13px 15px;
+
+    font-size: 14px;
+}
+
+.form-control:focus {
+    border-color: #dc2626;
+
+    box-shadow:
+        0 0 0 3px rgba(220,38,38,.10);
+}
+
+
+/* =========================================================
+   SEND SOS BUTTON
+   ========================================================= */
+
+.send-sos-btn {
+    width: 100%;
+
+    border: none;
+
+    border-radius: 16px;
+
+    padding: 17px;
+
+    margin-top: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #dc2626,
+            #991b1b
+        );
+
+    color: white;
+
+    font-size: 17px;
+
+    font-weight: 900;
+
+    box-shadow:
+        0 10px 25px rgba(220,38,38,.25);
+
+    transition: .2s;
+}
+
+.send-sos-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 15px 32px rgba(220,38,38,.35);
+}
+
+.send-sos-btn:disabled {
+    background: #94a3b8;
+
+    box-shadow: none;
+
+    cursor: not-allowed;
+
+    opacity: .75;
+}
+
+
+/* =========================================================
+   WARNING
+   ========================================================= */
+
+.warning-box {
+    background: #fff7ed;
+
+    border: 1px solid #fed7aa;
+
+    color: #9a3412;
+
+    border-radius: 15px;
+
+    padding: 16px;
+
+    margin-top: 22px;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   HOW IT WORKS
+   ========================================================= */
+
+.how-card {
+    margin-top: 20px;
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 25px;
+
+    border: 1px solid #e2e8f0;
+
+    box-shadow:
+        0 8px 25px rgba(15,23,42,.06);
+}
+
+.how-title {
+    font-weight: 900;
+
+    color: #0f172a;
+
+    margin-bottom: 18px;
+}
+
+.step {
+    display: flex;
+
+    gap: 14px;
+
+    margin-bottom: 15px;
+}
+
+.step:last-child {
+    margin-bottom: 0;
+}
+
+.step-number {
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #fee2e2;
+
+    color: #991b1b;
+
+    font-weight: 900;
+}
+
+.step-content strong {
+    display: block;
+
+    color: #0f172a;
+
+    font-size: 14px;
+}
+
+.step-content span {
+    color: #64748b;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   GPS LIVE BADGE
+   ========================================================= */
+
+.gps-live-badge {
+    display: none;
+
+    align-items: center;
+
+    gap: 7px;
+
+    background: #dcfce7;
+
+    color: #166534;
+
+    border-radius: 50px;
+
+    padding: 6px 11px;
+
+    font-size: 11px;
+
+    font-weight: 900;
+}
+
+.gps-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #16a34a;
+
+    animation: pulseGps 1.5s infinite;
+}
+
+@keyframes pulseGps {
+
+    0% {
+        box-shadow:
+            0 0 0 0 rgba(22,163,74,.5);
+    }
+
+    70% {
+        box-shadow:
+            0 0 0 7px rgba(22,163,74,0);
+    }
+
+    100% {
+        box-shadow:
+            0 0 0 0 rgba(22,163,74,0);
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .sos-page {
+        padding-top: 10px;
+    }
+
+    .sos-hero {
+        padding: 27px;
+        border-radius: 21px;
+    }
+
+    .sos-hero h1 {
+        font-size: 28px;
+    }
+
+    .sos-card {
+        padding: 22px;
+        border-radius: 20px;
+    }
+
+    .location-box {
+        padding: 17px;
+    }
+
+    .coordinate-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detect-location-btn {
+        width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 420px) {
+
+    .sos-hero h1 {
+        font-size: 25px;
+    }
+
+    .sos-icon {
+        font-size: 43px;
+    }
+
+}
+
+</style>
+
+
+<div class="sos-page">
+
+
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
+
+    <div class="sos-hero">
+
+        <div class="sos-icon">
+            🚨
+        </div>
+
+        <h1>
+            Emergency SOS
+        </h1>
+
+        <p>
+            Send your real-time location to the
+            StormGuardAI Disaster Response Team.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN SOS CARD
+         ===================================================== -->
+
+    <div class="sos-card">
+
+        <h3>
+            🆘 Request Emergency Assistance
+        </h3>
+
+        <p class="subtitle">
+            Your exact browser location is required before
+            an SOS can be sent.
+        </p>
+
+
+        <!-- =================================================
+             LOCATION SECTION
+             ================================================= -->
+
+        <div class="location-box">
+
+
+            <div class="d-flex
+                        justify-content-between
+                        align-items-center
+                        flex-wrap
+                        gap-3">
+
+
+                <div>
+
+                    <div class="location-title">
+                        📍 Current Location
+                    </div>
+
+                    <div class="location-description">
+                        StormGuardAI will use your device GPS.
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex
+                            align-items-center
+                            gap-2">
+
+
+                    <div
+                        id="gpsLiveBadge"
+                        class="gps-live-badge"
+                    >
+
+                        <span class="gps-dot"></span>
+
+                        GPS READY
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="detectLocationButton"
+                        class="detect-location-btn"
+                    >
+
+                        <i class="fa-solid
+                                  fa-location-crosshairs">
+                        </i>
+
+                        Detect Location
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 LOCATION STATUS
+                 ============================================= -->
+
+            <div
+                id="locationStatus"
+                class="location-status mt-3"
+            >
+
+                📍 Your location has not been detected.
+
+                <br>
+
+                Click
+                <strong>Detect Location</strong>
+                to continue.
+
+            </div>
+
+
+            <!-- =============================================
+                 COORDINATES
+                 ============================================= -->
+
+            <div
+                id="coordinates"
+                class="coordinate-grid"
+                style="display:none;"
+            >
+
+
+                <div class="coordinate">
+
+                    <span class="coordinate-label">
+                        Latitude
+                    </span>
+
+                    <strong
+                        id="latitude"
+                        class="coordinate-value"
+                    >
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="coordinate">
+
+                    <span class="coordinate-label">
+                        Longitude
+                    </span>
+
+                    <strong
+                        id="longitude"
+                        class="coordinate-value"
+                    >
+                        —
+                    </strong>
+
+                </div>
+
+
+                <div class="coordinate">
+
+                    <span class="coordinate-label">
+                        GPS Accuracy
+                    </span>
+
+                    <strong
+                        id="accuracy"
+                        class="coordinate-value"
+                    >
+                        —
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SOS FORM
+             ================================================= -->
+
+        <form
+            method="POST"
+            action="{{ url_for('dashboard.emergency_sos') }}"
+            id="sosForm"
+        >
+
+
+            <!-- Hidden REAL GPS coordinates -->
+
+            <input
+                type="hidden"
+                name="latitude"
+                id="latitudeInput"
+            >
+
+            <input
+                type="hidden"
+                name="longitude"
+                id="longitudeInput"
+            >
+
+
+            <!-- =============================================
+                 MESSAGE
+                 ============================================= -->
+
+            <div class="form-section">
+
+                <label
+                    for="message"
+                    class="form-label"
+                >
+
+                    Emergency Message
+
+                </label>
+
+
+                <div class="text-muted small mb-2">
+
+                    Tell the Disaster Team what is happening.
+
+                </div>
+
+
+                <textarea
+                    name="message"
+                    id="message"
+                    class="form-control"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Example: I am trapped due to flooding and need immediate assistance..."
+                >Emergency SOS</textarea>
+
+
+                <div class="text-end
+                            text-muted
+                            small
+                            mt-1">
+
+                    <span id="characterCount">
+                        13
+                    </span>
+                    / 1000
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 SEND BUTTON
+                 ============================================= -->
+
+            <button
+                type="submit"
+                id="sendSOSButton"
+                class="send-sos-btn"
+                disabled
+            >
+
+                <i class="fa-solid fa-triangle-exclamation"></i>
+
+                SEND EMERGENCY SOS
+
+            </button>
+
+
+        </form>
+
+
+        <!-- =================================================
+             WARNING
+             ================================================= -->
+
+        <div class="warning-box">
+
+            <strong>
+                ⚠️ Emergency Notice
+            </strong>
+
+            <br>
+
+            Only send an SOS when you genuinely need
+            emergency assistance. Your current GPS
+            coordinates and message will be stored as an
+            emergency request for the Disaster Team.
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         HOW IT WORKS
+         ===================================================== -->
+
+    <div class="how-card">
+
+        <div class="how-title">
+            🛡️ How StormGuardAI SOS Works
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                1
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Detect your location
+                </strong>
+
+                <span>
+                    Your browser obtains your real GPS coordinates.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                2
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Describe your emergency
+                </strong>
+
+                <span>
+                    Add information that can help the response team.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                3
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Send SOS
+                </strong>
+
+                <span>
+                    Your coordinates and message are stored securely.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="step">
+
+            <div class="step-number">
+                4
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Disaster Team responds
+                </strong>
+
+                <span>
+                    The request can be reviewed and its status updated.
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        /* =====================================================
+           ELEMENTS
+           ===================================================== */
+
+        const detectButton =
+            document.getElementById(
+                "detectLocationButton"
+            );
+
+
+        const locationStatus =
+            document.getElementById(
+                "locationStatus"
+            );
+
+
+        const coordinates =
+            document.getElementById(
+                "coordinates"
+            );
+
+
+        const latitude =
+            document.getElementById(
+                "latitude"
+            );
+
+
+        const longitude =
+            document.getElementById(
+                "longitude"
+            );
+
+
+        const accuracy =
+            document.getElementById(
+                "accuracy"
+            );
+
+
+        const latitudeInput =
+            document.getElementById(
+                "latitudeInput"
+            );
+
+
+        const longitudeInput =
+            document.getElementById(
+                "longitudeInput"
+            );
+
+
+        const sendButton =
+            document.getElementById(
+                "sendSOSButton"
+            );
+
+
+        const gpsLiveBadge =
+            document.getElementById(
+                "gpsLiveBadge"
+            );
+
+
+        const sosForm =
+            document.getElementById(
+                "sosForm"
+            );
+
+
+        const message =
+            document.getElementById(
+                "message"
+            );
+
+
+        const characterCount =
+            document.getElementById(
+                "characterCount"
+            );
+
+
+        /* =====================================================
+           GPS STATE
+           ===================================================== */
+
+        let locationDetected = false;
+
+
+        /* =====================================================
+           CHARACTER COUNTER
+           ===================================================== */
+
+        function updateCharacterCount() {
+
+            const length =
+                message.value.length;
+
+
+            characterCount.textContent =
+                length;
+
+
+            if (length >= 950) {
+
+                characterCount.style.color =
+                    "#dc2626";
+
+            }
+
+            else {
+
+                characterCount.style.color =
+                    "#64748b";
+
+            }
+
+        }
+
+
+        message.addEventListener(
+            "input",
+            updateCharacterCount
+        );
+
+
+        updateCharacterCount();
+
+
+        /* =====================================================
+           GPS ACCURACY COLOR
+           ===================================================== */
+
+        function updateAccuracyDisplay(
+            accuracyMeters
+        ) {
+
+            accuracy.classList.remove(
+                "accuracy-good",
+                "accuracy-medium",
+                "accuracy-poor"
+            );
+
+
+            if (accuracyMeters <= 30) {
+
+                accuracy.classList.add(
+                    "accuracy-good"
+                );
+
+            }
+
+            else if (accuracyMeters <= 100) {
+
+                accuracy.classList.add(
+                    "accuracy-medium"
+                );
+
+            }
+
+            else {
+
+                accuracy.classList.add(
+                    "accuracy-poor"
+                );
+
+            }
+
+
+            accuracy.textContent =
+                "±" +
+                Math.round(
+                    accuracyMeters
+                ) +
+                " m";
+
+        }
+
+
+        /* =====================================================
+           DETECT LOCATION
+           ===================================================== */
+
+        function detectLocation() {
+
+
+            if (!navigator.geolocation) {
+
+                locationStatus.className =
+                    "location-status error mt-3";
+
+                locationStatus.innerHTML =
+                    "❌ <strong>GPS is not supported</strong><br>" +
+                    "Your browser does not support geolocation.";
+
+                return;
+
+            }
+
+
+            /* -----------------------------------------------
+               Disable button while detecting
+               ----------------------------------------------- */
+
+            detectButton.disabled =
+                true;
+
+
+            detectButton.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> ' +
+                "Detecting...";
+
+
+            locationStatus.className =
+                "location-status mt-3";
+
+
+            locationStatus.innerHTML =
+                "📡 <strong>Finding your location...</strong><br>" +
+                "Please wait while your browser obtains GPS coordinates.";
+
+
+            /* -----------------------------------------------
+               REAL BROWSER GPS
+               ----------------------------------------------- */
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+
+
+                    const lat =
+                        position.coords.latitude;
+
+
+                    const lon =
+                        position.coords.longitude;
+
+
+                    const acc =
+                        position.coords.accuracy;
+
+
+                    /* ---------------------------------------
+                       Store hidden form values
+                       --------------------------------------- */
+
+                    latitudeInput.value =
+                        lat;
+
+
+                    longitudeInput.value =
+                        lon;
+
+
+                    /* ---------------------------------------
+                       Display coordinates
+                       --------------------------------------- */
+
+                    latitude.textContent =
+                        lat.toFixed(6);
+
+
+                    longitude.textContent =
+                        lon.toFixed(6);
+
+
+                    updateAccuracyDisplay(
+                        acc
+                    );
+
+
+                    coordinates.style.display =
+                        "grid";
+
+
+                    /* ---------------------------------------
+                       Success state
+                       --------------------------------------- */
+
+                    locationStatus.className =
+                        "location-status success mt-3";
+
+
+                    locationStatus.innerHTML =
+                        "✅ <strong>Real GPS location detected.</strong><br>" +
+                        "Your location is ready to be attached to the SOS request.";
+
+
+                    /* ---------------------------------------
+                       GPS badge
+                       --------------------------------------- */
+
+                    gpsLiveBadge.style.display =
+                        "flex";
+
+
+                    /* ---------------------------------------
+                       Enable SOS
+                       --------------------------------------- */
+
+                    locationDetected =
+                        true;
+
+
+                    sendButton.disabled =
+                        false;
+
+
+                    /* ---------------------------------------
+                       Restore button
+                       --------------------------------------- */
+
+                    detectButton.disabled =
+                        false;
+
+
+                    detectButton.innerHTML =
+                        '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                        "Detect Again";
+
+                },
+
+
+                function (error) {
+
+
+                    /* ---------------------------------------
+                       Reset button
+                       --------------------------------------- */
+
+                    detectButton.disabled =
+                        false;
+
+
+                    detectButton.innerHTML =
+                        '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                        "Try Again";
+
+
+                    locationDetected =
+                        false;
+
+
+                    sendButton.disabled =
+                        true;
+
+
+                    gpsLiveBadge.style.display =
+                        "none";
+
+
+                    /* ---------------------------------------
+                       GPS error handling
+                       --------------------------------------- */
+
+                    if (
+                        error.code ===
+                        error.PERMISSION_DENIED
+                    ) {
+
+                        locationStatus.className =
+                            "location-status error mt-3";
+
+
+                        locationStatus.innerHTML =
+                            "🚫 <strong>Location permission denied.</strong><br>" +
+                            "Please allow location access in your browser and try again.";
+
+                    }
+
+
+                    else if (
+                        error.code ===
+                        error.POSITION_UNAVAILABLE
+                    ) {
+
+                        locationStatus.className =
+                            "location-status warning mt-3";
+
+
+                        locationStatus.innerHTML =
+                            "⚠️ <strong>Location unavailable.</strong><br>" +
+                            "Make sure your device location services are enabled.";
+
+                    }
+
+
+                    else if (
+                        error.code ===
+                        error.TIMEOUT
+                    ) {
+
+                        locationStatus.className =
+                            "location-status warning mt-3";
+
+
+                        locationStatus.innerHTML =
+                            "⏱️ <strong>Location request timed out.</strong><br>" +
+                            "Please try again.";
+
+                    }
+
+
+                    else {
+
+                        locationStatus.className =
+                            "location-status error mt-3";
+
+
+                        locationStatus.innerHTML =
+                            "❌ <strong>Unable to determine your location.</strong><br>" +
+                            "Please try again.";
+
+                    }
+
+                },
+
+
+                /* -------------------------------------------
+                   GPS OPTIONS
+                   ------------------------------------------- */
+
+                {
+                    enableHighAccuracy: true,
+
+                    timeout: 20000,
+
+                    maximumAge: 0
+
+                }
+
+            );
+
+        }
+
+
+        /* =====================================================
+           DETECT LOCATION BUTTON
+           ===================================================== */
+
+        detectButton.addEventListener(
+            "click",
+            detectLocation
+        );
+
+
+        /* =====================================================
+           FORM SUBMISSION PROTECTION
+           ===================================================== */
+
+        sosForm.addEventListener(
+            "submit",
+            function (event) {
+
+
+                /* -------------------------------------------
+                   Make absolutely sure GPS exists
+                   ------------------------------------------- */
+
+                const lat =
+                    latitudeInput.value;
+
+
+                const lon =
+                    longitudeInput.value;
+
+
+                if (
+                    !lat ||
+                    !lon ||
+                    !locationDetected
+                ) {
+
+                    event.preventDefault();
+
+
+                    locationStatus.className =
+                        "location-status error mt-3";
+
+
+                    locationStatus.innerHTML =
+                        "📍 <strong>Location required.</strong><br>" +
+                        "Please detect your current location before sending SOS.";
+
+
+                    window.scrollTo({
+                        top: 250,
+                        behavior: "smooth"
+                    });
+
+
+                    return;
+
+                }
+
+
+                /* -------------------------------------------
+                   Prevent double click
+                   ------------------------------------------- */
+
+                sendButton.disabled =
+                    true;
+
+
+                sendButton.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> ' +
+                    "Sending Emergency SOS...";
+
+            }
+
+        );
+
+
+    }
+
+);
+
+</script>
+
+{% endblock %} 

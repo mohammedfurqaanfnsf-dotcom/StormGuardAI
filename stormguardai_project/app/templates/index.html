@@ -1,16 +1,296 @@
 {% extends "base.html" %}
+
 {% block content %}
-<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
-  <div class="container-fluid py-3">
-    <h1 class="display-5 fw-bold">StormGuardAI</h1>
-    <p class="col-md-10 fs-5">AI-powered hyperlocal weather prediction and disaster early warning system for flood and storm risk detection.</p>
-    <a class="btn btn-primary btn-lg" href="/auth/register">Get Started</a>
-  </div>
+
+<style>
+body{
+    background: linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
+    color:white;
+}
+
+.hero{
+    padding:90px 20px;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:70px;
+    font-weight:bold;
+}
+
+.hero span{
+    color:#38bdf8;
+}
+
+.hero p{
+    font-size:22px;
+    margin-top:20px;
+    color:#dbeafe;
+}
+
+.btn-custom{
+    padding:15px 40px;
+    font-size:20px;
+    border-radius:50px;
+    margin-top:30px;
+}
+
+.feature-card{
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(12px);
+    border-radius:20px;
+    padding:25px;
+    transition:.4s;
+    height:100%;
+    color:white;
+}
+
+.feature-card:hover{
+    transform:translateY(-10px);
+    background:rgba(255,255,255,.20);
+}
+
+.stats{
+    margin-top:80px;
+}
+
+.stat-box{
+    text-align:center;
+    padding:20px;
+}
+
+.stat-box h2{
+    font-size:45px;
+    color:#38bdf8;
+}
+
+.footer-text{
+    margin-top:80px;
+    text-align:center;
+    color:#cbd5e1;
+}
+</style>
+
+<div class="hero">
+
+<h1>
+🌍 Storm<span>Guard</span>AI
+</h1>
+
+<h3>
+AI Disaster Intelligence Platform
+</h3>
+
+<p>
+
+Predict • Protect • Respond
+
+</p>
+
+<p>
+
+An AI + IoT based Disaster Early Warning System
+that protects citizens using Machine Learning,
+Live Weather Monitoring, GPS Tracking,
+Arduino Water Sensors and Smart Emergency Alerts.
+
+</p>
+
+<a href="/auth/register" class="btn btn-warning btn-lg btn-custom">
+
+🚀 Get Started
+
+</a>
+
 </div>
 
-<div class="row g-3">
-  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Live Weather</h5><p>Fetch and store OpenWeather data.</p></div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>ML Risk Prediction</h5><p>Random Forest-based flood risk scoring.</p></div></div></div>
-  <div class="col-md-4"><div class="card h-100"><div class="card-body"><h5>Alerts & Shelters</h5><p>Emergency alerts, nearby shelters, and response guidance.</p></div></div></div>
+<div class="container mt-5">
+
+<div class="row g-4">
+
+<div class="col-md-4">
+
+<div class="feature-card">
+
+<h2>🌦</h2>
+
+<h4>Live Weather</h4>
+
+<p>
+
+Real-time weather using OpenWeather API.
+
+</p>
+
 </div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="feature-card">
+
+<h2>🧠</h2>
+
+<h4>AI Prediction</h4>
+
+<p>
+
+Random Forest predicts Flood Risk,
+Heavy Rainfall and Dangerous Conditions.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="feature-card">
+
+<h2>🚨</h2>
+
+<h4>Emergency Alerts</h4>
+
+<p>
+
+Instant alerts to nearby citizens
+during disasters.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="feature-card">
+
+<h2>📍</h2>
+
+<h4>GPS Tracking</h4>
+
+<p>
+
+Track users and show nearest shelters
+and evacuation routes.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="feature-card">
+
+<h2>🌊</h2>
+
+<h4>IoT Sensors</h4>
+
+<p>
+
+Arduino & ESP32 Water Level Monitoring
+with Live Dashboard.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-md-4">
+
+<div class="feature-card">
+
+<h2>📚</h2>
+
+<h4>Safety Guide</h4>
+
+<p>
+
+Learn disaster safety,
+first aid and emergency preparation.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="row stats">
+
+<div class="col-md-3">
+
+<div class="stat-box">
+
+<h2>24×7</h2>
+
+<p>Monitoring</p>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="stat-box">
+
+<h2>AI</h2>
+
+<p>Prediction</p>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="stat-box">
+
+<h2>GPS</h2>
+
+<p>Tracking</p>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<div class="stat-box">
+
+<h2>IoT</h2>
+
+<p>Connected Sensors</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer-text">
+
+<h4>
+
+⚡ Saving Lives Before Disaster Strikes ⚡
+
+</h4>
+
+<p>
+
+StormGuardAI © 2026
+
+</p>
+
+</div>
+
+</div>
+
 {% endblock %}

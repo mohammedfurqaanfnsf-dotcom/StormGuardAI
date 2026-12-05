@@ -1,42 +1,945 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ title or 'StormGuardAI' }}</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StormGuardAI">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<meta name="description" content="AI-Powered Hyperlocal Disaster Prediction &amp; Early Warning System">
+
+    <title>{{ title or "StormGuardAI" }}</title>
+
+
+    <!-- =====================================================
+         BOOTSTRAP
+         ===================================================== -->
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+
+    <!-- =====================================================
+         FONT AWESOME
+         ===================================================== -->
+
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        rel="stylesheet"
+    >
+
+
+    <!-- =====================================================
+         LEAFLET MAP
+         ===================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+
+    <!-- =====================================================
+         STORMGUARDAI STYLES
+         ===================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+
+    <!-- =====================================================
+         CHART.JS
+         ===================================================== -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js">
+    </script>
+
+
+    <style>
+
+        /* =====================================================
+           GLOBAL
+           ===================================================== */
+
+        :root {
+
+            --sg-dark: #0f172a;
+            --sg-navy: #172554;
+            --sg-blue: #2563eb;
+            --sg-cyan: #0891b2;
+            --sg-green: #16a34a;
+            --sg-red: #dc2626;
+            --sg-yellow: #f59e0b;
+
+        }
+
+
+        body {
+
+            background: #edf4ff;
+
+            font-family:
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =====================================================
+           NAVBAR
+           ===================================================== */
+
+        .sg-navbar {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #020617,
+                    #172554,
+                    #1d4ed8
+                );
+
+            padding: 13px 0;
+
+            box-shadow:
+                0 5px 25px rgba(15, 23, 42, .25);
+
+            position: sticky;
+
+            top: 0;
+
+            z-index: 1000;
+
+        }
+
+
+        /* =====================================================
+           BRAND
+           ===================================================== */
+
+        .sg-brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            color: white !important;
+
+            text-decoration: none;
+
+            font-size: 23px;
+
+            font-weight: 900;
+
+            letter-spacing: .3px;
+
+        }
+
+
+        .sg-brand-icon {
+
+            width: 42px;
+
+            height: 42px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 13px;
+
+            background:
+                rgba(255,255,255,.12);
+
+            font-size: 22px;
+
+        }
+
+
+        .sg-brand-text small {
+
+            display: block;
+
+            color: #93c5fd;
+
+            font-size: 9px;
+
+            letter-spacing: 1.5px;
+
+            font-weight: 700;
+
+            margin-top: -2px;
+
+        }
+
+
+        /* =====================================================
+           NAVIGATION
+           ===================================================== */
+
+        .sg-nav-link {
+
+            color: #e2e8f0 !important;
+
+            padding: 9px 13px !important;
+
+            margin-left: 3px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            transition: .25s ease;
+
+        }
+
+
+        .sg-nav-link:hover {
+
+            color: white !important;
+
+            background:
+                rgba(255,255,255,.10);
+
+            transform: translateY(-1px);
+
+        }
+
+
+        .sg-nav-link i {
+
+            margin-right: 6px;
+
+        }
+
+
+        /* =====================================================
+           COMMAND CENTER LINK
+           ===================================================== */
+
+        .command-link {
+
+            background:
+                rgba(220,38,38,.18);
+
+            border:
+                1px solid rgba(248,113,113,.30);
+
+            color: #fecaca !important;
+
+        }
+
+
+        .command-link:hover {
+
+            background:
+                rgba(220,38,38,.35);
+
+            color: white !important;
+
+        }
+
+
+        /* =====================================================
+           USER BADGE
+           ===================================================== */
+
+        .sg-user-badge {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            padding: 7px 12px;
+
+            margin-left: 8px;
+
+            border-radius: 999px;
+
+            background:
+                rgba(255,255,255,.10);
+
+            border:
+                1px solid rgba(255,255,255,.12);
+
+            color: #e2e8f0;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+        }
+
+
+        .sg-user-dot {
+
+            width: 8px;
+
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 8px rgba(34,197,94,.8);
+
+        }
+
+
+        /* =====================================================
+           SYSTEM STATUS
+           ===================================================== */
+
+        .system-status {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 6px 12px;
+
+            border-radius: 999px;
+
+            background:
+                rgba(16,185,129,.15);
+
+            border:
+                1px solid rgba(52,211,153,.25);
+
+            color: #bbf7d0;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+        }
+
+
+        .status-dot {
+
+            width: 7px;
+
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 8px #22c55e;
+
+        }
+
+
+        /* =====================================================
+           MAIN CONTENT
+           ===================================================== */
+
+        .sg-main {
+
+            min-height: calc(100vh - 150px);
+
+            padding-top: 20px;
+
+        }
+
+
+        /* =====================================================
+           FLASH MESSAGES
+           ===================================================== */
+
+        .sg-alert {
+
+            border: none;
+
+            border-radius: 14px;
+
+            box-shadow:
+                0 8px 25px rgba(15,23,42,.08);
+
+            font-weight: 600;
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+           ===================================================== */
+
+        .sg-footer {
+
+            margin-top: 80px;
+
+            padding: 35px 20px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #020617,
+                    #172554
+                );
+
+            color: white;
+
+            text-align: center;
+
+        }
+
+
+        .footer-brand {
+
+            font-size: 20px;
+
+            font-weight: 900;
+
+        }
+
+
+        .footer-tagline {
+
+            color: #93c5fd;
+
+            margin-top: 6px;
+
+            font-size: 13px;
+
+        }
+
+
+        .footer-tech {
+
+            margin-top: 15px;
+
+            color: #94a3b8;
+
+            font-size: 12px;
+
+        }
+
+
+        .footer-divider {
+
+            width: 80px;
+
+            height: 2px;
+
+            margin: 18px auto;
+
+            background: #2563eb;
+
+            border-radius: 5px;
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           ===================================================== */
+
+        @media (max-width: 991px) {
+
+            .sg-nav-link {
+
+                margin-top: 4px;
+
+            }
+
+
+            .sg-user-badge {
+
+                margin-top: 10px;
+
+                margin-left: 0;
+
+            }
+
+
+            .system-status {
+
+                margin-top: 10px;
+
+            }
+
+        }
+
+
+        @media (max-width: 576px) {
+
+            .sg-brand {
+
+                font-size: 18px;
+
+            }
+
+
+            .sg-brand-icon {
+
+                width: 37px;
+
+                height: 37px;
+
+            }
+
+        }
+
+    </style>
+
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="/">StormGuardAI</a>
-    <div class="navbar-nav ms-auto">
-      <a class="nav-link" href="/dashboard/user">User Dashboard</a>
-      <a class="nav-link" href="/dashboard/admin">Admin Dashboard</a>
-      <a class="nav-link" href="/maps/">Maps</a>
-      <a class="nav-link" href="/alerts/">Alerts</a>
-      <a class="nav-link" href="/reports/">Report</a>
-      <a class="nav-link" href="/auth/login">Login</a>
-      <a class="nav-link" href="/auth/register">Register</a>
-      <a class="nav-link" href="/auth/logout">Logout</a>
+
+
+<body>
+
+
+<!-- =========================================================
+     NAVBAR
+     ========================================================= -->
+
+<nav class="navbar navbar-expand-lg navbar-dark sg-navbar">
+
+    <div class="container">
+
+
+        <!-- BRAND -->
+
+        <a
+            class="sg-brand"
+            href="/"
+        >
+
+            <div class="sg-brand-icon">
+
+                🌍
+
+            </div>
+
+            <div class="sg-brand-text">
+
+                StormGuardAI
+
+                <small>
+                    PREDICT • PROTECT • RESPOND
+                </small>
+
+            </div>
+
+        </a>
+
+
+        <!-- MOBILE BUTTON -->
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#stormNav"
+            aria-controls="stormNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+        >
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+
+        <!-- NAVIGATION -->
+
+        <div
+            class="collapse navbar-collapse"
+            id="stormNav"
+        >
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+
+                <!-- HOME -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link sg-nav-link"
+                        href="/"
+                    >
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Home
+
+                    </a>
+
+                </li>
+
+
+                <!-- CITIZEN -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link sg-nav-link"
+                        href="/dashboard/user"
+                    >
+
+                        <i class="fa-solid fa-user"></i>
+
+                        Citizen
+
+                    </a>
+
+                </li>
+
+
+                <!-- DISASTER TEAM -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link sg-nav-link command-link"
+                        href="/dashboard/command-center"
+                    >
+
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+
+                        Command Center
+
+                    </a>
+
+                </li>
+
+
+                <!-- MAP -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link sg-nav-link"
+                        href="/maps/"
+                    >
+
+                        <i class="fa-solid fa-map-location-dot"></i>
+
+                        Live Map
+
+                    </a>
+
+                </li>
+
+
+                <!-- REPORTS -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link sg-nav-link"
+                        href="/reports/"
+                    >
+
+                        <i class="fa-solid fa-file-lines"></i>
+
+                        Reports
+
+                    </a>
+
+                </li>
+
+
+                <!-- ALERTS -->
+
+                <li class="nav-item">
+
+                    <a
+                        class="nav-link sg-nav-link"
+                        href="/alerts/"
+                    >
+
+                        <i class="fa-solid fa-bell"></i>
+
+                        Alerts
+
+                    </a>
+
+                </li>
+
+
+                {% if current_user.is_authenticated %}
+
+
+                    <!-- USER -->
+
+                    <li class="nav-item">
+
+                        <div class="sg-user-badge">
+
+                            <span class="sg-user-dot"></span>
+
+                            <span>
+
+                                {{ current_user.full_name }}
+
+                            </span>
+
+                        </div>
+
+                    </li>
+
+
+                    <!-- LOGOUT -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link sg-nav-link"
+                            href="/auth/logout"
+                        >
+
+                            <i class="fa-solid fa-right-from-bracket"></i>
+
+                            Logout
+
+                        </a>
+
+                    </li>
+
+
+                {% else %}
+
+
+                    <!-- LOGIN -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link sg-nav-link"
+                            href="/auth/login"
+                        >
+
+                            <i class="fa-solid fa-right-to-bracket"></i>
+
+                            Login
+
+                        </a>
+
+                    </li>
+
+
+                    <!-- REGISTER -->
+
+                    <li class="nav-item">
+
+                        <a
+                            class="nav-link sg-nav-link"
+                            href="/auth/register"
+                        >
+
+                            <i class="fa-solid fa-user-plus"></i>
+
+                            Register
+
+                        </a>
+
+                    </li>
+
+
+                {% endif %}
+
+
+                <!-- SYSTEM STATUS -->
+
+                <li class="nav-item ms-lg-2">
+
+                    <div class="system-status">
+
+                        <span class="status-dot"></span>
+
+                        SYSTEM ONLINE
+
+                    </div>
+
+                </li>
+
+
+            </ul>
+
+        </div>
+
     </div>
-  </div>
+
 </nav>
 
-<div class="container py-4">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      {% for category, message in messages %}
-        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}</div>
-      {% endfor %}
-    {% endif %}
-  {% endwith %}
-  {% block content %}{% endblock %}
-</div>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+
+<!-- =========================================================
+     FLASH MESSAGES
+     ========================================================= -->
+
+<main class="container sg-main">
+
+    {% with messages =
+        get_flashed_messages(with_categories=true)
+    %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div
+                    class="alert alert-{{ category }}
+                           alert-dismissible
+                           fade show
+                           sg-alert"
+                    role="alert"
+                >
+
+                    {{ message }}
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"
+                    ></button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    <!-- PAGE CONTENT -->
+
+    {% block content %}
+
+    {% endblock %}
+
+</main>
+
+
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+
+<footer class="sg-footer">
+
+    <div class="footer-brand">
+
+        🌍 StormGuardAI
+
+    </div>
+
+
+    <div class="footer-tagline">
+
+        Predict • Protect • Respond
+
+    </div>
+
+
+    <div class="footer-divider"></div>
+
+
+    <div class="footer-tech">
+
+        Built using
+
+        <strong>AI</strong> •
+
+        <strong>IoT</strong> •
+
+        <strong>GPS</strong> •
+
+        <strong>Machine Learning</strong>
+
+    </div>
+
+
+    <div class="footer-tech">
+
+        Hyperlocal Disaster Prediction &
+        Early Warning System
+
+    </div>
+
+</footer>
+
+
+
+<!-- =========================================================
+     BOOTSTRAP JS
+     ========================================================= -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- =========================================================
+     LEAFLET JS
+     ========================================================= -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<!-- =========================================================
+     STORMGUARDAI APP JS
+     ========================================================= -->
+
+<script
+    src="{{ url_for('static', filename='js/app.js') }}">
+</script>
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register("{{ url_for('main.service_worker') }}")
+                .then(function (registration) {
+                    console.log(
+                        "StormGuardAI Service Worker registered:",
+                        registration.scope
+                    );
+                })
+                .catch(function (error) {
+                    console.error(
+                        "StormGuardAI Service Worker registration failed:",
+                        error
+                    );
+                });
+        });
+    }
+</script>
+
+
 </body>
+
 </html>

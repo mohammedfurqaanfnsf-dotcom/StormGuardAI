@@ -1,42 +1,2137 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h2 class="mb-4">Admin Dashboard</h2>
-<div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="card"><div class="card-body"><h5>Total Users</h5><h2>{{ total_users }}</h2></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><h5>Predictions</h5><h2>{{ total_predictions }}</h2></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><h5>Alerts</h5><h2>{{ total_alerts }}</h2></div></div></div>
+
+<style>
+
+/* =========================================================
+   STORMGUARDAI COMMAND CENTER
+   ========================================================= */
+
+:root {
+
+    --sg-dark: #0f172a;
+    --sg-navy: #172554;
+    --sg-blue: #2563eb;
+    --sg-cyan: #0891b2;
+    --sg-green: #16a34a;
+    --sg-yellow: #f59e0b;
+    --sg-red: #dc2626;
+    --sg-muted: #64748b;
+    --sg-border: #e2e8f0;
+    --sg-bg: #f1f5f9;
+
+}
+
+
+/* =========================================================
+   MAIN
+   ========================================================= */
+
+.command-center {
+
+    padding-bottom: 60px;
+
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.command-header {
+
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 34px;
+
+    border-radius: 25px;
+
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at 85% 20%,
+            rgba(6,182,212,.35),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #020617,
+            #172554,
+            #1d4ed8
+        );
+
+    box-shadow:
+        0 20px 45px rgba(15,23,42,.20);
+
+    margin-bottom: 28px;
+
+}
+
+
+.command-header::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 320px;
+
+    height: 320px;
+
+    right: -120px;
+
+    bottom: -170px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.08);
+
+}
+
+
+.command-header-content {
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+
+.command-brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    font-size: 13px;
+
+    letter-spacing: 1.5px;
+
+    text-transform: uppercase;
+
+    color: #bfdbfe;
+
+}
+
+
+.command-brand-icon {
+
+    width: 46px;
+
+    height: 46px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 14px;
+
+    background: rgba(255,255,255,.12);
+
+    font-size: 24px;
+
+}
+
+
+.command-title {
+
+    margin-top: 16px;
+
+    margin-bottom: 8px;
+
+    font-size: clamp(28px,5vw,44px);
+
+    font-weight: 900;
+
+}
+
+
+.command-subtitle {
+
+    max-width: 760px;
+
+    color: #cbd5e1;
+
+    line-height: 1.6;
+
+}
+
+
+.command-status {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 18px;
+
+    padding: 9px 15px;
+
+    border-radius: 999px;
+
+    background: rgba(22,163,74,.18);
+
+    border: 1px solid rgba(134,239,172,.30);
+
+    color: #bbf7d0;
+
+    font-weight: 800;
+
+}
+
+
+/* =========================================================
+   STAT CARDS
+   ========================================================= */
+
+.stat-card {
+
+    height: 100%;
+
+    padding: 22px;
+
+    border-radius: 20px;
+
+    background: white;
+
+    border: 1px solid var(--sg-border);
+
+    box-shadow:
+        0 8px 25px rgba(15,23,42,.06);
+
+    transition: .25s ease;
+
+}
+
+
+.stat-card:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 15px 35px rgba(15,23,42,.10);
+
+}
+
+
+.stat-icon {
+
+    width: 48px;
+
+    height: 48px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 14px;
+
+    font-size: 23px;
+
+}
+
+
+.icon-blue {
+    background: #eff6ff;
+}
+
+.icon-purple {
+    background: #f5f3ff;
+}
+
+.icon-red {
+    background: #fef2f2;
+}
+
+.icon-cyan {
+    background: #ecfeff;
+}
+
+
+.stat-label {
+
+    margin-top: 18px;
+
+    color: var(--sg-muted);
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+}
+
+
+.stat-number {
+
+    margin-top: 4px;
+
+    color: var(--sg-dark);
+
+    font-size: 34px;
+
+    font-weight: 900;
+
+}
+
+
+.stat-description {
+
+    margin-top: 4px;
+
+    color: var(--sg-muted);
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   SECTION
+   ========================================================= */
+
+.section-heading {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    margin: 32px 0 16px;
+
+}
+
+
+.section-heading h4 {
+
+    margin: 0;
+
+    color: var(--sg-dark);
+
+    font-weight: 900;
+
+}
+
+
+.section-heading span {
+
+    color: var(--sg-blue);
+
+}
+
+
+/* =========================================================
+   PANEL
+   ========================================================= */
+
+.command-panel {
+
+    height: 100%;
+
+    padding: 22px;
+
+    border-radius: 20px;
+
+    background: white;
+
+    border: 1px solid var(--sg-border);
+
+    box-shadow:
+        0 8px 25px rgba(15,23,42,.05);
+
+}
+
+
+.panel-title {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.panel-icon {
+
+    width: 44px;
+
+    height: 44px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 13px;
+
+    background: #eff6ff;
+
+    font-size: 21px;
+
+}
+
+
+.panel-title h5 {
+
+    margin: 0;
+
+    color: var(--sg-dark);
+
+    font-weight: 900;
+
+}
+
+
+.panel-title small {
+
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--sg-muted);
+
+}
+
+
+/* =========================================================
+   SOS SUMMARY
+   ========================================================= */
+
+.sos-highlight {
+
+    padding: 20px;
+
+    border-radius: 17px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7f1d1d,
+            #dc2626
+        );
+
+    color: white;
+
+    margin-bottom: 15px;
+
+}
+
+
+.sos-number {
+
+    font-size: 42px;
+
+    font-weight: 900;
+
+}
+
+
+.sos-highlight h3 {
+
+    margin: 0;
+
+    font-weight: 900;
+
+}
+
+
+.sos-highlight p {
+
+    margin: 5px 0 0;
+
+    color: #fecaca;
+
+}
+
+
+/* =========================================================
+   SOS INCIDENT BOARD
+   ========================================================= */
+
+.sos-incident {
+
+    padding: 22px;
+
+    margin-bottom: 18px;
+
+    border-radius: 18px;
+
+    background: #ffffff;
+
+    border: 1px solid #fee2e2;
+
+    box-shadow:
+        0 8px 25px rgba(15,23,42,.06);
+
+    transition: .25s ease;
+
+}
+
+
+.sos-incident:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 14px 35px rgba(15,23,42,.10);
+
+}
+
+
+.sos-incident:last-child {
+
+    margin-bottom: 0;
+
+}
+
+
+.sos-incident-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 15px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.sos-incident-title {
+
+    font-size: 19px;
+
+    font-weight: 900;
+
+    color: #991b1b;
+
+}
+
+
+.sos-time {
+
+    margin-top: 4px;
+
+    font-size: 12px;
+
+    color: #64748b;
+
+}
+
+
+.sos-status {
+
+    padding: 7px 13px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+
+    font-weight: 900;
+
+    text-transform: uppercase;
+
+}
+
+
+.status-pending {
+
+    background: #fef3c7;
+
+    color: #92400e;
+
+}
+
+
+.status-active {
+
+    background: #fee2e2;
+
+    color: #991b1b;
+
+}
+
+
+.status-resolved {
+
+    background: #dcfce7;
+
+    color: #166534;
+
+}
+
+
+/* =========================================================
+   SOS INFORMATION GRID
+   ========================================================= */
+
+.sos-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap: 12px;
+
+    margin-bottom: 15px;
+
+}
+
+
+.sos-info {
+
+    padding: 14px;
+
+    border-radius: 13px;
+
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+
+}
+
+
+.sos-label {
+
+    margin-bottom: 5px;
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    letter-spacing: .8px;
+
+    color: #64748b;
+
+}
+
+
+.sos-value {
+
+    font-size: 14px;
+
+    font-weight: 800;
+
+    color: #0f172a;
+
+    word-break: break-word;
+
+}
+
+
+/* =========================================================
+   MESSAGE
+   ========================================================= */
+
+.sos-message {
+
+    padding: 15px;
+
+    margin-bottom: 15px;
+
+    border-radius: 13px;
+
+    background: #fff7ed;
+
+    border: 1px solid #fed7aa;
+
+    color: #431407;
+
+    line-height: 1.5;
+
+}
+
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+
+.sos-actions {
+
+    display: flex;
+
+    gap: 10px;
+
+    flex-wrap: wrap;
+
+}
+
+
+/* =========================================================
+   SENSOR
+   ========================================================= */
+
+.sensor-summary {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 16px;
+
+    border-radius: 15px;
+
+    background: #f8fafc;
+
+    margin-bottom: 12px;
+
+}
+
+
+.sensor-number {
+
+    font-size: 30px;
+
+    font-weight: 900;
+
+    color: var(--sg-dark);
+
+}
+
+
+.sensor-label {
+
+    color: var(--sg-muted);
+
+    font-size: 13px;
+
+}
+
+
+.sensor-online {
+
+    color: var(--sg-green);
+
+    font-weight: 800;
+
+}
+
+
+/* =========================================================
+   WEATHER
+   ========================================================= */
+
+.weather-main {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 20px;
+
+}
+
+
+.weather-temp {
+
+    font-size: 45px;
+
+    font-weight: 900;
+
+    color: var(--sg-dark);
+
+}
+
+
+.weather-condition {
+
+    color: var(--sg-muted);
+
+    font-weight: 700;
+
+}
+
+
+.weather-icon {
+
+    font-size: 48px;
+
+}
+
+
+.weather-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2,1fr);
+
+    gap: 10px;
+
+}
+
+
+.weather-item {
+
+    padding: 13px;
+
+    border-radius: 13px;
+
+    background: #f8fafc;
+
+}
+
+
+.weather-item strong {
+
+    display: block;
+
+    color: var(--sg-dark);
+
+}
+
+
+.weather-item span {
+
+    font-size: 11px;
+
+    color: var(--sg-muted);
+
+}
+
+
+/* =========================================================
+   REPORTS
+   ========================================================= */
+
+.report-item {
+
+    padding: 14px 0;
+
+    border-bottom: 1px solid var(--sg-border);
+
+}
+
+
+.report-item:last-child {
+
+    border-bottom: none;
+
+}
+
+
+.report-location {
+
+    font-weight: 800;
+
+    color: var(--sg-dark);
+
+}
+
+
+.report-description {
+
+    margin-top: 4px;
+
+    color: var(--sg-muted);
+
+    font-size: 13px;
+
+}
+
+
+/* =========================================================
+   QUICK ACTIONS
+   ========================================================= */
+
+.action-card {
+
+    display: block;
+
+    height: 100%;
+
+    padding: 20px;
+
+    border-radius: 18px;
+
+    text-decoration: none;
+
+    color: inherit;
+
+    background: white;
+
+    border: 1px solid var(--sg-border);
+
+    transition: .25s ease;
+
+}
+
+
+.action-card:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 15px 30px rgba(15,23,42,.10);
+
+}
+
+
+.action-icon {
+
+    font-size: 30px;
+
+    margin-bottom: 12px;
+
+}
+
+
+.action-title {
+
+    font-weight: 900;
+
+    color: var(--sg-dark);
+
+}
+
+
+.action-description {
+
+    margin-top: 4px;
+
+    color: var(--sg-muted);
+
+    font-size: 12px;
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media(max-width:900px) {
+
+    .sos-grid {
+
+        grid-template-columns:
+            repeat(2,1fr);
+
+    }
+
+}
+
+
+@media(max-width:768px) {
+
+    .command-header {
+
+        padding: 25px;
+
+    }
+
+    .weather-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+@media(max-width:600px) {
+
+    .sos-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .sos-incident-top {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+    .section-heading {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+}
+
+</style>
+
+
+<div class="command-center">
+
+
+<!-- =====================================================
+     HEADER
+     ===================================================== -->
+
+<section class="command-header">
+
+    <div class="command-header-content">
+
+        <div class="command-brand">
+
+            <div class="command-brand-icon">
+                🚨
+            </div>
+
+            <span>
+                StormGuardAI Emergency Operations
+            </span>
+
+        </div>
+
+
+        <h1 class="command-title">
+
+            Disaster Response
+            Command Center
+
+        </h1>
+
+
+        <p class="command-subtitle">
+
+            Centralized monitoring and emergency response
+            platform for disaster management teams.
+            Monitor citizens, AI predictions, emergency
+            requests, IoT sensors and environmental
+            conditions from one location.
+
+        </p>
+
+
+        <div class="command-status">
+
+            🟢 System Operational
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================================
+     STATISTICS
+     ===================================================== -->
+
+<div class="row g-4">
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-blue">
+                👥
+            </div>
+
+            <div class="stat-label">
+                Registered Citizens
+            </div>
+
+            <div class="stat-number">
+                {{ total_users }}
+            </div>
+
+            <div class="stat-description">
+                Citizens registered in the platform
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-purple">
+                🤖
+            </div>
+
+            <div class="stat-label">
+                AI Predictions
+            </div>
+
+            <div class="stat-number">
+                {{ total_predictions }}
+            </div>
+
+            <div class="stat-description">
+                Flood-risk predictions generated
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-red">
+                🚨
+            </div>
+
+            <div class="stat-label">
+                Emergency Alerts
+            </div>
+
+            <div class="stat-number">
+                {{ total_alerts }}
+            </div>
+
+            <div class="stat-description">
+                Alerts generated by system
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="stat-card">
+
+            <div class="stat-icon icon-cyan">
+                🌊
+            </div>
+
+            <div class="stat-label">
+                IoT Water Sensors
+            </div>
+
+            <div class="stat-number">
+                {{ total_sensors }}
+            </div>
+
+            <div class="stat-description">
+
+                {{ online_sensors }}
+                sensors currently online
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
-<div class="row g-3">
-  <div class="col-lg-6">
-    <div class="card"><div class="card-body">
-      <h5>Prediction History</h5>
-      <canvas id="predictionChart"></canvas>
-    </div></div>
-  </div>
-  <div class="col-lg-6">
-    <div class="card"><div class="card-body">
-      <h5>Recent Reports</h5>
-      {% for report in recent_reports %}
-        <p class="mb-1">{{ report.location_name }} — {{ report.description[:90] }}</p>
-      {% else %}
-        <p>No reports available.</p>
-      {% endfor %}
-    </div></div>
-  </div>
+
+<!-- =====================================================
+     EMERGENCY OVERVIEW
+     ===================================================== -->
+
+<div class="section-heading">
+
+    <h4>
+        🚨 <span>Emergency Overview</span>
+    </h4>
+
 </div>
+
+
+<div class="row g-4">
+
+
+    <!-- SOS -->
+
+    <div class="col-lg-4">
+
+        <div class="command-panel">
+
+            <div class="panel-title">
+
+                <div class="panel-icon">
+                    🆘
+                </div>
+
+                <div>
+
+                    <h5>
+                        Emergency SOS Requests
+                    </h5>
+
+                    <small>
+                        Citizen emergency requests
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="sos-highlight">
+
+                <div class="sos-number">
+                    {{ total_sos }}
+                </div>
+
+                <h3>
+                    SOS Requests
+                </h3>
+
+                <p>
+                    Emergency requests received by
+                    StormGuardAI.
+                </p>
+
+            </div>
+
+
+            <div class="d-flex justify-content-between">
+
+                <span>
+                    Response system
+                </span>
+
+                <strong class="text-success">
+                    🟢 Active
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SENSOR -->
+
+    <div class="col-lg-4">
+
+        <div class="command-panel">
+
+            <div class="panel-title">
+
+                <div class="panel-icon">
+                    🌊
+                </div>
+
+                <div>
+
+                    <h5>
+                        Water Sensor Network
+                    </h5>
+
+                    <small>
+                        IoT monitoring infrastructure
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="sensor-summary">
+
+                <div>
+
+                    <div class="sensor-number">
+                        {{ total_sensors }}
+                    </div>
+
+                    <div class="sensor-label">
+                        Total Sensors
+                    </div>
+
+                </div>
+
+
+                <div class="sensor-online">
+
+                    🟢 {{ online_sensors }} Online
+
+                </div>
+
+            </div>
+
+
+            <p class="text-muted mb-0">
+
+                Arduino / ESP32 water-level
+                monitoring integration ready.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALERTS -->
+
+    <div class="col-lg-4">
+
+        <div class="command-panel">
+
+            <div class="panel-title">
+
+                <div class="panel-icon">
+                    ⚠️
+                </div>
+
+                <div>
+
+                    <h5>
+                        Alert Monitoring
+                    </h5>
+
+                    <small>
+                        Disaster warning activity
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="sensor-summary">
+
+                <div>
+
+                    <div class="sensor-number">
+                        {{ total_alerts }}
+                    </div>
+
+                    <div class="sensor-label">
+                        Generated Alerts
+                    </div>
+
+                </div>
+
+                <div class="text-warning fw-bold">
+                    ⚠️ Monitor
+                </div>
+
+            </div>
+
+
+            <p class="text-muted mb-0">
+
+                Emergency alerts generated from
+                AI predictions and future sensor events.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     LIVE SOS BOARD
+     ===================================================== -->
+
+<div class="section-heading">
+
+    <h4>
+        🆘 <span>Live Emergency Response Board</span>
+    </h4>
+
+    <span>
+        {{ total_sos }} total requests
+    </span>
+
+</div>
+
+
+<div class="command-panel">
+
+
+{% if sos_details %}
+
+
+    {% for sos in sos_details %}
+
+
+    <div class="sos-incident">
+
+
+        <!-- HEADER -->
+
+        <div class="sos-incident-top">
+
+            <div>
+
+                <div class="sos-incident-title">
+
+                    🚨 SOS #{{ sos.id }}
+
+                </div>
+
+
+                <div class="sos-time">
+
+                    {{ sos.created_at.strftime('%d %b %Y • %I:%M %p') }}
+
+                </div>
+
+            </div>
+
+
+            <span class="
+                sos-status
+                {% if sos.status|lower == 'pending' %}
+                    status-pending
+                {% elif sos.status|lower == 'resolved' %}
+                    status-resolved
+                {% else %}
+                    status-active
+                {% endif %}
+            ">
+
+                {{ sos.status }}
+
+            </span>
+
+        </div>
+
+
+        <!-- CITIZEN INFORMATION -->
+
+        <div class="sos-grid">
+
+
+            <div class="sos-info">
+
+                <div class="sos-label">
+                    👤 CITIZEN
+                </div>
+
+                <div class="sos-value">
+                    {{ sos.name }}
+                </div>
+
+            </div>
+
+
+            <div class="sos-info">
+
+                <div class="sos-label">
+                    📧 EMAIL
+                </div>
+
+                <div class="sos-value">
+                    {{ sos.email }}
+                </div>
+
+            </div>
+
+
+            <div class="sos-info">
+
+                <div class="sos-label">
+                    🆔 USER ID
+                </div>
+
+                <div class="sos-value">
+                    {{ sos.user_id }}
+                </div>
+
+            </div>
+
+
+            <div class="sos-info">
+
+                <div class="sos-label">
+                    📍 LOCATION
+                </div>
+
+                <div class="sos-value">
+
+                    {{ "%.6f"|format(sos.latitude) }},
+                    {{ "%.6f"|format(sos.longitude) }}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- EMERGENCY MESSAGE -->
+
+        <div class="sos-message">
+
+            <div class="sos-label">
+                💬 EMERGENCY MESSAGE
+            </div>
+
+            <div>
+
+                {{ sos.message }}
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+        <div class="sos-actions">
+
+
+            <a
+                href="https://www.google.com/maps?q={{ sos.latitude }},{{ sos.longitude }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+            >
+
+                🗺️ View Location
+
+            </a>
+
+
+<form
+    method="POST"
+    action="{{ url_for('dashboard.respond_to_sos', sos_id=sos.id) }}"
+    style="display: inline;"
+>
+    <button
+        type="submit"
+        class="btn btn-outline-danger"
+        {% if sos.status|lower == "active" %}
+            disabled
+        {% elif sos.status|lower == "resolved" %}
+            disabled
+        {% endif %}
+    >
+        {% if sos.status|lower == "active" %}
+            🚨 Response Active
+        {% elif sos.status|lower == "resolved" %}
+            ✅ Resolved
+        {% else %}
+            🚨 Respond
+        {% endif %}
+    </button>
+</form>
+
+
+            <button
+                type="button"
+                class="btn btn-outline-success"
+                onclick="resolveSOS({{ sos.id }})"
+            >
+
+                ✅ Resolve
+
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    {% endfor %}
+
+
+{% else %}
+
+
+    <div class="text-center py-5 text-muted">
+
+        <div style="font-size:45px;">
+            🛡️
+        </div>
+
+        <h5 class="mt-3">
+            No active SOS requests
+        </h5>
+
+        <p>
+            New citizen emergency requests
+            will appear here.
+        </p>
+
+    </div>
+
+
+{% endif %}
+
+
+</div>
+
+
+<!-- =====================================================
+     ENVIRONMENTAL INTELLIGENCE
+     ===================================================== -->
+
+<div class="section-heading">
+
+    <h4>
+        🌦️ <span>Environmental Intelligence</span>
+    </h4>
+
+</div>
+
+
+<div class="row g-4">
+
+
+    <!-- WEATHER -->
+
+    <div class="col-lg-5">
+
+        <div class="command-panel">
+
+            <div class="panel-title">
+
+                <div class="panel-icon">
+                    🌦️
+                </div>
+
+                <div>
+
+                    <h5>
+                        Latest Weather
+                    </h5>
+
+                    <small>
+                        Most recently collected conditions
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            {% if latest_weather %}
+
+                {% set weather = latest_weather[0] %}
+
+
+                <div class="weather-main">
+
+                    <div>
+
+                        <div class="weather-temp">
+                            {{ weather.temperature }}°C
+                        </div>
+
+                        <div class="weather-condition">
+                            {{ weather.condition }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="weather-icon">
+                        🌤️
+                    </div>
+
+                </div>
+
+
+                <div class="weather-grid">
+
+
+                    <div class="weather-item">
+
+                        <strong>
+                            💧 {{ weather.humidity }}%
+                        </strong>
+
+                        <span>
+                            Humidity
+                        </span>
+
+                    </div>
+
+
+                    <div class="weather-item">
+
+                        <strong>
+                            🌧️ {{ weather.rainfall }} mm
+                        </strong>
+
+                        <span>
+                            Rainfall
+                        </span>
+
+                    </div>
+
+
+                    <div class="weather-item">
+
+                        <strong>
+                            💨 {{ weather.wind_speed }} m/s
+                        </strong>
+
+                        <span>
+                            Wind Speed
+                        </span>
+
+                    </div>
+
+
+                    <div class="weather-item">
+
+                        <strong>
+                            🧭 {{ weather.pressure }} hPa
+                        </strong>
+
+                        <span>
+                            Atmospheric Pressure
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="mt-3 text-muted">
+
+                    📍 {{ weather.location_name }}
+
+                </div>
+
+
+            {% else %}
+
+
+                <div class="text-center py-5 text-muted">
+
+                    <div style="font-size:40px;">
+                        🌦️
+                    </div>
+
+                    <strong>
+                        No weather data available
+                    </strong>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </div>
+
+    </div>
+
+
+    <!-- AI -->
+
+    <div class="col-lg-7">
+
+        <div class="command-panel">
+
+            <div class="panel-title">
+
+                <div class="panel-icon">
+                    🤖
+                </div>
+
+                <div>
+
+                    <h5>
+                        AI Flood Risk History
+                    </h5>
+
+                    <small>
+                        Recent Random Forest predictions
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div style="height:300px;">
+
+                <canvas id="predictionChart"></canvas>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CITIZEN REPORTS
+     ===================================================== -->
+
+<div class="section-heading">
+
+    <h4>
+        📋 <span>Recent Citizen Reports</span>
+    </h4>
+
+</div>
+
+
+<div class="command-panel">
+
+
+{% for report in recent_reports %}
+
+
+    <div class="report-item">
+
+        <div class="report-location">
+
+            📍 {{ report.location_name }}
+
+        </div>
+
+        <div class="report-description">
+
+            {{ report.description[:140] }}
+
+        </div>
+
+    </div>
+
+
+{% else %}
+
+
+    <div class="text-center py-4 text-muted">
+
+        <div style="font-size:35px;">
+            📋
+        </div>
+
+        <strong>
+            No citizen reports available
+        </strong>
+
+        <p class="mb-0">
+            New disaster reports will appear here.
+        </p>
+
+    </div>
+
+
+{% endfor %}
+
+
+</div>
+
+
+<!-- =====================================================
+     QUICK ACTIONS
+     ===================================================== -->
+
+<div class="section-heading">
+
+    <h4>
+        ⚡ <span>Command Center Tools</span>
+    </h4>
+
+</div>
+
+
+<div class="row g-4">
+
+
+    <div class="col-6 col-lg-3">
+
+        <a
+            href="/maps/"
+            class="action-card"
+        >
+
+            <div class="action-icon">
+                🗺️
+            </div>
+
+            <div class="action-title">
+                Live Disaster Map
+            </div>
+
+            <div class="action-description">
+                Monitor disaster locations,
+                shelters and risk areas.
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <a
+            href="/alerts/"
+            class="action-card"
+        >
+
+            <div class="action-icon">
+                🚨
+            </div>
+
+            <div class="action-title">
+                Alert Center
+            </div>
+
+            <div class="action-description">
+                Review emergency alerts
+                and warning activity.
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <a
+            href="/reports/"
+            class="action-card"
+        >
+
+            <div class="action-icon">
+                📋
+            </div>
+
+            <div class="action-title">
+                Citizen Reports
+            </div>
+
+            <div class="action-description">
+                Review disaster reports
+                submitted by citizens.
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <div class="col-6 col-lg-3">
+
+        <div class="action-card">
+
+            <div class="action-icon">
+                🌊
+            </div>
+
+            <div class="action-title">
+                IoT Sensor Network
+            </div>
+
+            <div class="action-description">
+                Arduino / ESP32 water-level
+                monitoring integration.
+            </div>
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+</div>
+
+
+<!-- =====================================================
+     CHART.JS
+     ===================================================== -->
 
 <script>
-const ctx = document.getElementById('predictionChart');
-new Chart(ctx, {
-  type: 'bar',
-  data: {
-    labels: [{% for item in history %}'{{ item.created_at.strftime("%d %b") }}',{% endfor %}],
-    datasets: [{
-      label: 'Risk %',
-      data: [{% for item in history %}{{ item.risk_percentage }},{% endfor %}]
-    }]
-  }
-});
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const chartElement =
+            document.getElementById(
+                "predictionChart"
+            );
+
+        if (!chartElement) {
+            return;
+        }
+
+
+        if (typeof Chart === "undefined") {
+
+            console.warn(
+                "Chart.js is not loaded."
+            );
+
+            return;
+
+        }
+
+
+        new Chart(
+            chartElement,
+            {
+
+                type: "line",
+
+                data: {
+
+                    labels: [
+
+                        {% for item in history %}
+
+                        "{{ item.created_at.strftime('%d %b') }}"
+
+                        {% if not loop.last %},{% endif %}
+
+                        {% endfor %}
+
+                    ],
+
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Flood Risk Percentage",
+
+                            data: [
+
+                                {% for item in history %}
+
+                                {{ item.risk_percentage }}
+
+                                {% if not loop.last %},{% endif %}
+
+                                {% endfor %}
+
+                            ],
+
+                            borderWidth: 3,
+
+                            tension: 0.35,
+
+                            fill: true
+
+                        }
+
+                    ]
+
+                },
+
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            max: 100,
+
+                            title: {
+
+                                display: true,
+
+                                text:
+                                    "Risk Percentage (%)"
+
+                            }
+
+                        }
+
+                    },
+
+                    plugins: {
+
+                        legend: {
+
+                            display: true
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        );
+
+    }
+
+);
+
+
+/* =========================================================
+   SOS UI ACTIONS
+   ========================================================= */
+
+function selectSOS(id) {
+
+    alert(
+        "SOS #" +
+        id +
+        " selected for emergency response."
+    );
+
+}
+
+
+function resolveSOS(id) {
+
+    alert(
+        "SOS #" +
+        id +
+        " selected for resolution."
+    );
+
+}
+
 </script>
+
+
 {% endblock %}

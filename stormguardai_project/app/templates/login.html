@@ -1,15 +1,218 @@
 {% extends "base.html" %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <div class="card shadow-sm"><div class="card-body">
-      <h3>Login</h3>
-      <form method="post">
-        <input class="form-control mb-3" name="email" type="email" placeholder="Email" required>
-        <input class="form-control mb-3" name="password" type="password" placeholder="Password" required>
-        <button class="btn btn-dark w-100">Login</button>
-      </form>
-    </div></div>
-  </div>
+
+<style>
+
+body{
+background:linear-gradient(135deg,#020617,#0f172a,#1e3a8a);
+overflow:hidden;
+}
+
+.login-box{
+
+background:rgba(255,255,255,.12);
+
+backdrop-filter:blur(18px);
+
+padding:40px;
+
+border-radius:25px;
+
+box-shadow:0px 0px 35px rgba(0,0,0,.5);
+
+animation:fadeIn 1s;
+
+}
+
+@keyframes fadeIn{
+
+from{
+opacity:0;
+transform:translateY(40px);
+}
+
+to{
+opacity:1;
+transform:translateY(0px);
+}
+
+}
+
+.logo{
+
+font-size:65px;
+
+text-align:center;
+
+}
+
+.title{
+
+text-align:center;
+
+font-size:42px;
+
+font-weight:bold;
+
+color:white;
+
+}
+
+.subtitle{
+
+text-align:center;
+
+color:#cbd5e1;
+
+margin-bottom:30px;
+
+}
+
+.form-control{
+
+background:rgba(255,255,255,.18);
+
+border:none;
+
+color:white;
+
+padding:14px;
+
+}
+
+.form-control::placeholder{
+
+color:#d1d5db;
+
+}
+
+.form-control:focus{
+
+background:rgba(255,255,255,.25);
+
+color:white;
+
+box-shadow:none;
+
+}
+
+.login-btn{
+
+background:#2563eb;
+
+border:none;
+
+padding:14px;
+
+font-size:20px;
+
+border-radius:50px;
+
+transition:.4s;
+
+}
+
+.login-btn:hover{
+
+background:#38bdf8;
+
+transform:scale(1.05);
+
+}
+
+.footer{
+
+text-align:center;
+
+margin-top:25px;
+
+color:#cbd5e1;
+
+}
+
+</style>
+
+<div class="container">
+
+<div class="row justify-content-center align-items-center"
+
+style="height:90vh;">
+
+<div class="col-lg-5">
+
+<div class="login-box">
+
+<div class="logo">
+
+🌍
+
 </div>
+
+<div class="title">
+
+StormGuardAI
+
+</div>
+
+<div class="subtitle">
+
+AI Disaster Intelligence Platform
+
+</div>
+
+<form method="post">
+
+<input
+
+class="form-control mb-3"
+
+name="email"
+
+type="email"
+
+placeholder="📧 Email Address"
+
+required>
+
+<input
+
+class="form-control mb-4"
+
+name="password"
+
+type="password"
+
+placeholder="🔒 Password"
+
+required>
+
+<button class="btn btn-primary w-100 login-btn">
+
+🚀 LOGIN
+
+</button>
+
+</form>
+
+<div class="footer">
+
+<hr>
+
+Protecting Lives With Artificial Intelligence
+
+<br><br>
+
+Version 2.0
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
 {% endblock %}

@@ -5,27 +5,56 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
+
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(120), nullable=False)
-    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    email = db.Column(
+        db.String(120),
+        unique=True,
+        nullable=False,
+        index=True
+    )
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), default="user")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    weather_data = db.relationship("WeatherData", backref="user", lazy=True)
-    predictions = db.relationship("Prediction", backref="user", lazy=True)
-    alerts = db.relationship("Alert", backref="user", lazy=True)
-    reports = db.relationship("UserReport", backref="user", lazy=True)
+    # Saved / last known location
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+    location_updated_at = db.Column(db.DateTime, nullable=True)
+    location_source = db.Column(db.String(20), nullable=True)
+
+    # User contact and alert preferences
+    phone_number = db.Column(db.String(30), nullable=True)
+    sms_alerts_enabled = db.Column(db.Boolean, default=True)
+    push_alerts_enabled = db.Column(db.Boolean, default=True)
+
+    weather_data = db.relationship(
+        "WeatherData",
+        backref="user",
+        lazy=True
+    )
+    predictions = db.relationship(
+        "Prediction",
+        backref="user",
+        lazy=True
+    )
+    alerts = db.relationship(
+        "Alert",
+        backref="user",
+        lazy=True
+    )
+    reports = db.relationship(
+        "UserReport",
+        backref="user",
+        lazy=True
+    )
 
     def set_password(self, password: str):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
-
-@login_manager.user_loader
-def load_user(user_id):
-    return User.query.get(int(user_id))
 
 class WeatherData(db.Model):
     __tablename__ = "weather_data"
@@ -105,3 +134,93 @@ class ApiLog(db.Model):
     endpoint = db.Column(db.String(255), nullable=False)
     status_code = db.Column(db.Integer, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class SensorReading(db.Model):
+    __tablename__ = "sensor_readings"
+
+    id = db.Column(db.Integer, primary_key=True)
+    location_name = db.Column(db.String(255), nullable=False)
+    latitude = db.Column(db.Float, nullable=False)
+    longitude = db.Column(db.Float, nullable=False)
+    water_level = db.Column(db.Float, nullable=False)
+    status = db.Column(db.String(20), default="Online")
+    recorded_at = db.Column(db.DateTime, default=datetime.utcnow)
+class SOSRequest(db.Model):
+    __tablename__ = "sos_requests"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
+    latitude = db.Column(db.Float, nullable=False)
+    longitude = db.Column(db.Float, nullable=False)
+
+    message = db.Column(db.Text, default="Emergency SOS")
+
+    status = db.Column(db.String(20), default="Pending")
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow) 
+
+class DisasterIncident(db.Model):
+    __tablename__ = "disaster_incidents"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    title = db.Column(db.String(255), nullable=False)
+    disaster_type = db.Column(db.String(80), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+
+    latitude = db.Column(db.Float, nullable=False)
+    longitude = db.Column(db.Float, nullable=False)
+    location_name = db.Column(db.String(255), nullable=True)
+
+    severity = db.Column(db.String(20), default="High")
+    status = db.Column(db.String(20), default="Active")
+
+    created_by = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow
+    )
+    resolved_at = db.Column(db.DateTime, nullable=True)
+class DisasterAlertDelivery(db.Model):
+    __tablename__ = "disaster_alert_deliveries"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    incident_id = db.Column(
+        db.Integer,
+        db.ForeignKey("disaster_incidents.id"),
+        nullable=False
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    distance_km = db.Column(db.Float, nullable=False)
+    zone = db.Column(db.String(20), nullable=False)
+
+    alarm_required = db.Column(db.Boolean, default=False)
+    sms_required = db.Column(db.Boolean, default=False)
+    push_required = db.Column(db.Boolean, default=False)
+
+    sms_status = db.Column(db.String(20), default="Pending")
+    push_status = db.Column(db.String(20), default="Pending")
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "incident_id",
+            "user_id",
+            name="unique_incident_user_alert"
+        ),
+    )

@@ -1,28 +1,1303 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h2 class="mb-3">Shelter & Evacuation Map</h2>
-<div class="card shadow-sm">
-  <div class="card-body">
-    <div id="map" style="height: 500px;"></div>
-  </div>
+
+<style>
+
+.map-page {
+    padding-bottom: 50px;
+}
+
+/* ================= HEADER ================= */
+
+.map-page-header {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 90% 10%, rgba(56,189,248,.25), transparent 28%),
+        linear-gradient(135deg, #020617, #1d4ed8);
+
+    color: white;
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 20px;
+
+    box-shadow: 0 18px 45px rgba(15,23,42,.20);
+}
+
+.map-page-header h2 {
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+
+.map-page-header p {
+    margin: 0;
+    color: #bfdbfe;
+}
+
+/* ================= STATUS ================= */
+
+.location-card,
+.map-status-card,
+.map-legend {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 25px rgba(15,23,42,.07);
+}
+
+.location-status {
+    padding: 15px;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+}
+
+.location-status.success {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.location-status.error {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+/* ================= MAP ================= */
+
+#stormMap {
+    width: 100%;
+    height: 560px;
+
+    border-radius: 22px;
+    overflow: hidden;
+
+    border: 1px solid #dbeafe;
+
+    box-shadow:
+        0 15px 40px rgba(15,23,42,.15);
+}
+
+/* ================= COORDINATES ================= */
+
+.coordinate-box {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+.coordinate-label {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.coordinate-value {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 900;
+    margin-top: 3px;
+}
+
+/* ================= STATUS GRID ================= */
+
+.map-status-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.map-status-item {
+    padding: 15px;
+    border-radius: 15px;
+    background: #f8fafc;
+    border: 1px solid #edf2f7;
+}
+
+.map-status-item span {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.map-status-item strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 16px;
+}
+
+/* ================= LEGEND ================= */
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 11px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.legend-item:last-child {
+    margin-bottom: 0;
+}
+
+.legend-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-blue {
+    background: #2563eb;
+}
+
+.legend-red {
+    background: #dc2626;
+}
+
+.legend-orange {
+    background: #f59e0b;
+}
+
+.legend-green {
+    background: #16a34a;
+}
+
+.legend-purple {
+    background: #7c3aed;
+}
+
+/* ================= RISK CARD ================= */
+
+.risk-panel {
+    padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#f8fafc,#eef2ff);
+}
+
+.risk-number {
+    font-size: 38px;
+    font-weight: 950;
+}
+
+.risk-level {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.risk-low {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.risk-medium {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.risk-high {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.risk-critical {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.no-data {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 900px) {
+
+    .map-status-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    #stormMap {
+        height: 430px;
+    }
+
+    .map-page-header {
+        padding: 25px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .map-status-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+</style>
+
+
+<div class="map-page">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="map-page-header">
+
+        <h2>
+            🗺️ StormGuardAI Live Disaster Map
+        </h2>
+
+        <p>
+            Hyperlocal location intelligence powered by
+            GPS, AI prediction and real-time database data.
+        </p>
+
+    </div>
+
+
+    <!-- ================= LOCATION ================= -->
+
+    <div class="location-card mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center
+                    flex-wrap gap-3">
+
+            <div>
+
+                <h5 class="mb-1">
+                    📍 Your Current Location
+                </h5>
+
+                <small class="text-muted">
+                    Location is obtained from your browser only
+                    when you request it.
+                </small>
+
+            </div>
+
+            <button
+                id="detectLocationButton"
+                class="btn btn-primary rounded-pill px-4"
+                type="button"
+            >
+
+                <i class="fa-solid fa-location-crosshairs"></i>
+
+                Detect My Location
+
+            </button>
+
+        </div>
+
+
+        <div
+            id="locationStatus"
+            class="location-status mt-3"
+        >
+
+            📍 Location has not been detected yet.
+
+            Click
+            <strong>Detect My Location</strong>
+            to begin.
+
+        </div>
+
+
+        <div
+            id="coordinateSection"
+            class="row g-3 mt-1"
+            style="display:none;"
+        >
+
+            <div class="col-md-4">
+
+                <div class="coordinate-box">
+
+                    <div class="coordinate-label">
+                        Latitude
+                    </div>
+
+                    <div
+                        id="latitudeValue"
+                        class="coordinate-value"
+                    >
+                        --
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <div class="coordinate-box">
+
+                    <div class="coordinate-label">
+                        Longitude
+                    </div>
+
+                    <div
+                        id="longitudeValue"
+                        class="coordinate-value"
+                    >
+                        --
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <div class="coordinate-box">
+
+                    <div class="coordinate-label">
+                        GPS Accuracy
+                    </div>
+
+                    <div
+                        id="accuracyValue"
+                        class="coordinate-value"
+                    >
+                        --
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= MAP ================= -->
+
+    <div class="mb-4">
+
+        <div id="stormMap"></div>
+
+    </div>
+
+
+    <!-- ================= LIVE STATUS ================= -->
+
+    <div class="map-status-card mb-4">
+
+        <h5 class="mb-3">
+            📊 Live Map Data
+        </h5>
+
+        <div class="map-status-grid">
+
+            <div class="map-status-item">
+
+                <span>
+                    📍 Your Location
+                </span>
+
+                <strong id="userLocationStatus">
+                    Waiting
+                </strong>
+
+            </div>
+
+
+            <div class="map-status-item">
+
+                <span>
+                    🤖 AI Risk
+                </span>
+
+                <strong id="riskStatus">
+                    No Data
+                </strong>
+
+            </div>
+
+
+            <div class="map-status-item">
+
+                <span>
+                    🏠 Shelters
+                </span>
+
+                <strong id="shelterStatus">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="map-status-item">
+
+                <span>
+                    🌊 IoT Sensors
+                </span>
+
+                <strong id="sensorStatus">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= AI RISK ================= -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+
+            <div class="map-status-card">
+
+                <h5 class="mb-3">
+                    🤖 Current AI Risk
+                </h5>
+
+                <div id="riskPanel">
+
+                    <div class="no-data">
+                        No AI prediction is currently
+                        available for this map.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-6">
+
+            <div class="map-status-card">
+
+                <h5 class="mb-3">
+                    🌊 IoT Sensor Network
+                </h5>
+
+                <div id="sensorPanel">
+
+                    <div class="no-data">
+                        Arduino/IoT sensors are not connected yet.
+                        The map is ready to receive sensor data.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= LEGEND ================= -->
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+
+            <div class="map-legend">
+
+                <h5 class="mb-3">
+                    🧭 Map Legend
+                </h5>
+
+
+                <div class="legend-item">
+
+                    <span class="legend-dot legend-blue"></span>
+
+                    📍 Your current GPS location
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span class="legend-dot legend-purple"></span>
+
+                    🤖 AI risk location
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span class="legend-dot legend-red"></span>
+
+                    🚨 Real SOS request
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span class="legend-dot legend-orange"></span>
+
+                    🌊 IoT water-level sensor
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span class="legend-dot legend-green"></span>
+
+                    🏠 Verified shelter
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-6">
+
+            <div class="map-legend">
+
+                <h5 class="mb-3">
+                    🛡️ Data Integrity
+                </h5>
+
+                <p class="text-muted mb-0">
+
+                    StormGuardAI does not create fake disaster
+                    locations. Markers appear only when verified
+                    database or live device data exists.
+
+                    <br><br>
+
+                    Arduino water-level sensors will be connected
+                    to this layer during the IoT integration stage.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
+
+<!-- =====================================================
+     MAP JAVASCRIPT
+     ===================================================== -->
+
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const lat = {{ location.lat }};
-  const lon = {{ location.lon }};
-  const map = L.map('map').setView([lat, lon], 13);
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
 
-  L.marker([lat, lon]).addTo(map).bindPopup('Your current location').openPopup();
 
-  const shelters = {{ shelters|tojson }};
-  shelters.forEach(s => {
-    L.marker([s.lat, s.lon]).addTo(map).bindPopup(`<b>${s.name}</b><br>${s.address}`);
-  });
-});
+        /* =================================================
+           CREATE MAP
+           ================================================= */
+
+        const defaultMapCenter = [
+            20.5937,
+            78.9629
+        ];
+
+        const map = L.map(
+            "stormMap"
+        ).setView(
+            defaultMapCenter,
+            5
+        );
+
+
+        /* =================================================
+           OPEN STREET MAP
+           ================================================= */
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+
+        /* =================================================
+           BACKEND DATA
+           ================================================= */
+
+        const shelters =
+            {{ shelters|tojson }};
+
+        const sensors =
+            {{ sensors|tojson }};
+
+        const sosRequests =
+            {{ sos_requests|tojson }};
+
+        const riskLocation =
+            {{ risk_location|tojson }};
+
+
+        /* =================================================
+           UI ELEMENTS
+           ================================================= */
+
+        const button =
+            document.getElementById(
+                "detectLocationButton"
+            );
+
+        const status =
+            document.getElementById(
+                "locationStatus"
+            );
+
+        const coordinateSection =
+            document.getElementById(
+                "coordinateSection"
+            );
+
+        const latitudeValue =
+            document.getElementById(
+                "latitudeValue"
+            );
+
+        const longitudeValue =
+            document.getElementById(
+                "longitudeValue"
+            );
+
+        const accuracyValue =
+            document.getElementById(
+                "accuracyValue"
+            );
+
+        const userLocationStatus =
+            document.getElementById(
+                "userLocationStatus"
+            );
+
+        const riskStatus =
+            document.getElementById(
+                "riskStatus"
+            );
+
+        const shelterStatus =
+            document.getElementById(
+                "shelterStatus"
+            );
+
+        const sensorStatus =
+            document.getElementById(
+                "sensorStatus"
+            );
+
+        const riskPanel =
+            document.getElementById(
+                "riskPanel"
+            );
+
+        const sensorPanel =
+            document.getElementById(
+                "sensorPanel"
+            );
+
+
+        /* =================================================
+           CURRENT LOCATION
+           ================================================= */
+
+        let currentLocationMarker = null;
+
+        let accuracyCircle = null;
+
+
+        function detectLocation() {
+
+            if (!navigator.geolocation) {
+
+                status.className =
+                    "location-status error mt-3";
+
+                status.innerHTML =
+                    "❌ Your browser does not support " +
+                    "location services.";
+
+                return;
+            }
+
+
+            button.disabled = true;
+
+            button.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> ' +
+                "Detecting...";
+
+
+            status.className =
+                "location-status mt-3";
+
+            status.innerHTML =
+                "📡 Requesting your real location...";
+
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+
+                    const latitude =
+                        position.coords.latitude;
+
+                    const longitude =
+                        position.coords.longitude;
+
+                    const accuracy =
+                        position.coords.accuracy;
+
+
+                    latitudeValue.textContent =
+                        latitude.toFixed(6);
+
+                    longitudeValue.textContent =
+                        longitude.toFixed(6);
+
+                    accuracyValue.textContent =
+                        "±" +
+                        Math.round(accuracy) +
+                        " meters";
+
+
+                    coordinateSection.style.display =
+                        "flex";
+
+
+                    status.className =
+                        "location-status success mt-3";
+
+                    status.innerHTML =
+                        "✅ <strong>Real location detected.</strong> " +
+                        "Map centered on your device.";
+
+
+                    userLocationStatus.textContent =
+                        "Detected";
+
+
+                    if (currentLocationMarker) {
+
+                        map.removeLayer(
+                            currentLocationMarker
+                        );
+
+                    }
+
+
+                    if (accuracyCircle) {
+
+                        map.removeLayer(
+                            accuracyCircle
+                        );
+
+                    }
+
+
+                    currentLocationMarker =
+                        L.marker(
+                            [
+                                latitude,
+                                longitude
+                            ]
+                        )
+                        .addTo(map)
+                        .bindPopup(
+                            "<strong>📍 You are here</strong><br>" +
+                            "StormGuardAI current location"
+                        )
+                        .openPopup();
+
+
+                    accuracyCircle =
+                        L.circle(
+                            [
+                                latitude,
+                                longitude
+                            ],
+                            {
+                                radius: accuracy,
+
+                                color: "#2563eb",
+
+                                fillColor: "#2563eb",
+
+                                fillOpacity: 0.10
+                            }
+                        )
+                        .addTo(map);
+
+
+                    map.setView(
+                        [
+                            latitude,
+                            longitude
+                        ],
+                        15
+                    );
+
+
+                    button.disabled = false;
+
+                    button.innerHTML =
+                        '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                        "Detect Again";
+
+                },
+
+
+                function (error) {
+
+                    button.disabled = false;
+
+                    button.innerHTML =
+                        '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                        "Try Again";
+
+
+                    status.className =
+                        "location-status error mt-3";
+
+
+                    if (error.code === 1) {
+
+                        status.innerHTML =
+                            "🚫 <strong>Location permission denied.</strong><br>" +
+                            "Allow location access in your browser.";
+
+                    }
+
+                    else if (error.code === 2) {
+
+                        status.innerHTML =
+                            "⚠️ <strong>Location unavailable.</strong><br>" +
+                            "Your device could not determine your location.";
+
+                    }
+
+                    else if (error.code === 3) {
+
+                        status.innerHTML =
+                            "⏱️ <strong>Location request timed out.</strong><br>" +
+                            "Please try again.";
+
+                    }
+
+                    else {
+
+                        status.innerHTML =
+                            "❌ Unable to determine your location.";
+
+                    }
+
+                },
+
+
+                {
+                    enableHighAccuracy: true,
+
+                    timeout: 15000,
+
+                    maximumAge: 0
+                }
+
+            );
+
+        }
+
+
+        button.addEventListener(
+            "click",
+            detectLocation
+        );
+
+
+        /* =================================================
+           SHELTERS
+           ================================================= */
+
+        shelterStatus.textContent =
+            shelters.length;
+
+
+        shelters.forEach(
+            function (shelter) {
+
+                if (
+                    shelter.lat === undefined ||
+                    shelter.lon === undefined
+                ) {
+                    return;
+                }
+
+
+                const capacityText =
+                    shelter.capacity !== null &&
+                    shelter.capacity !== undefined
+                        ? "<br>Capacity: " +
+                          shelter.capacity
+                        : "";
+
+
+                L.marker(
+                    [
+                        shelter.lat,
+                        shelter.lon
+                    ]
+                )
+                .addTo(map)
+                .bindPopup(
+
+                    "<strong>🏠 " +
+                    shelter.name +
+                    "</strong><br>" +
+
+                    shelter.address +
+
+                    capacityText
+
+                );
+
+            }
+        );
+
+
+        /* =================================================
+           AI RISK
+           ================================================= */
+
+        if (riskLocation) {
+
+            const risk =
+                Number(
+                    riskLocation.risk_percentage
+                );
+
+            const level =
+                String(
+                    riskLocation.risk_level
+                );
+
+
+            riskStatus.textContent =
+                risk.toFixed(1) +
+                "% " +
+                level;
+
+
+            const safeLevel =
+                level
+                    .toLowerCase()
+                    .replace(/\s+/g, "-");
+
+
+            riskPanel.innerHTML =
+
+                '<div class="risk-panel">' +
+
+                    '<div class="risk-number">' +
+                        risk.toFixed(1) +
+                        '%' +
+                    '</div>' +
+
+                    '<span class="risk-level risk-' +
+                        safeLevel +
+                    '">' +
+                        level +
+                    '</span>' +
+
+                    '<hr>' +
+
+                    '<div class="small text-muted">' +
+
+                        "📍 " +
+                        riskLocation.location_name +
+
+                        "<br><br>" +
+
+                        "🌡️ Temperature: " +
+                        riskLocation.temperature +
+                        "°C" +
+
+                        "<br>" +
+
+                        "🌧️ Rainfall: " +
+                        riskLocation.rainfall +
+                        " mm" +
+
+                        "<br>" +
+
+                        "💧 Humidity: " +
+                        riskLocation.humidity +
+                        "%" +
+
+                        "<br>" +
+
+                        "💨 Wind: " +
+                        riskLocation.wind_speed +
+                        " m/s" +
+
+                        "<br>" +
+
+                        "🧭 Pressure: " +
+                        riskLocation.pressure +
+                        " hPa" +
+
+                    "</div>" +
+
+                '</div>';
+
+
+            /* ---------------------------------------------
+               AI RISK MARKER
+               --------------------------------------------- */
+
+            L.circleMarker(
+                [
+                    riskLocation.lat,
+                    riskLocation.lon
+                ],
+                {
+                    radius: 14,
+
+                    color: "#7c3aed",
+
+                    fillColor: "#7c3aed",
+
+                    fillOpacity: 0.25,
+
+                    weight: 3
+                }
+            )
+            .addTo(map)
+            .bindPopup(
+
+                "<strong>🤖 StormGuardAI Risk</strong><br><br>" +
+
+                "Risk: <strong>" +
+                risk.toFixed(1) +
+                "%</strong><br>" +
+
+                "Level: <strong>" +
+                level +
+                "</strong><br>" +
+
+                "Location: " +
+                riskLocation.location_name
+
+            );
+
+        }
+
+
+        /* =================================================
+           SENSOR DATA
+           ================================================= */
+
+        sensorStatus.textContent =
+            sensors.length;
+
+
+        if (sensors.length === 0) {
+
+            sensorPanel.innerHTML =
+
+                '<div class="no-data">' +
+
+                    "📡 No live Arduino/IoT sensor " +
+                    "readings are available yet." +
+
+                    "<br><br>" +
+
+                    "The sensor layer is ready for " +
+                    "future hardware integration." +
+
+                "</div>";
+
+        }
+
+        else {
+
+            sensorPanel.innerHTML =
+
+                "<strong>" +
+                sensors.length +
+                " sensor reading(s) available.</strong>";
+
+        }
+
+
+        sensors.forEach(
+            function (sensor) {
+
+                if (
+                    sensor.lat === undefined ||
+                    sensor.lon === undefined
+                ) {
+                    return;
+                }
+
+
+                const statusText =
+                    sensor.status || "Unknown";
+
+
+                L.circleMarker(
+                    [
+                        sensor.lat,
+                        sensor.lon
+                    ],
+                    {
+                        radius: 10,
+
+                        color: "#f59e0b",
+
+                        fillColor: "#f59e0b",
+
+                        fillOpacity: 0.45,
+
+                        weight: 2
+                    }
+                )
+                .addTo(map)
+                .bindPopup(
+
+                    "<strong>🌊 Water-Level Sensor</strong><br><br>" +
+
+                    "Location: " +
+                    sensor.name +
+
+                    "<br>" +
+
+                    "Water Level: <strong>" +
+                    sensor.water_level +
+                    "%</strong>" +
+
+                    "<br>" +
+
+                    "Status: <strong>" +
+                    statusText +
+                    "</strong>" +
+
+                    "<br>" +
+
+                    "Last Reading: " +
+                    sensor.recorded_at
+
+                );
+
+            }
+        );
+
+
+        /* =================================================
+           SOS REQUESTS
+           ================================================= */
+
+        sosRequests.forEach(
+            function (sos) {
+
+                if (
+                    sos.lat === undefined ||
+                    sos.lon === undefined
+                ) {
+                    return;
+                }
+
+
+                L.circleMarker(
+                    [
+                        sos.lat,
+                        sos.lon
+                    ],
+                    {
+                        radius: 11,
+
+                        color: "#dc2626",
+
+                        fillColor: "#dc2626",
+
+                        fillOpacity: 0.45,
+
+                        weight: 3
+                    }
+                )
+                .addTo(map)
+                .bindPopup(
+
+                    "<strong>🚨 Emergency SOS</strong><br><br>" +
+
+                    "Status: <strong>" +
+                    sos.status +
+                    "</strong><br>" +
+
+                    "Message: " +
+                    sos.message +
+                    "<br><br>" +
+
+                    "Created: " +
+                    sos.created_at
+
+                );
+
+            }
+        );
+
+
+        /* =================================================
+           MAP RESIZE
+           ================================================= */
+
+        setTimeout(
+            function () {
+
+                map.invalidateSize();
+
+            },
+            300
+        );
+
+    }
+
+);
+
 </script>
+
 {% endblock %}

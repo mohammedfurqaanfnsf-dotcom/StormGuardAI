@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Alerts</h2>
+{% for alert in alerts %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <h5>{{ alert.title }}</h5>
+      <pre class="mb-2">{{ alert.message }}</pre>
+      <small>{{ alert.created_at }}</small>
+    </div>
+  </div>
+{% else %}
+  <p>No alerts found.</p>
+{% endfor %}
+{% endblock %}

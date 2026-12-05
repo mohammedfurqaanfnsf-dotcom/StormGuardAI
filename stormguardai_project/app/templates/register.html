@@ -1,17 +1,96 @@
 {% extends "base.html" %}
+
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <div class="card shadow-sm"><div class="card-body">
-      <h3>Create Account</h3>
-      <form method="post">
-        <input class="form-control mb-3" name="full_name" placeholder="Full Name" required>
-        <input class="form-control mb-3" name="email" type="email" placeholder="Email" required>
-        <input class="form-control mb-3" name="password" type="password" placeholder="Password" required>
-        <input class="form-control mb-3" name="confirm_password" type="password" placeholder="Confirm Password" required>
-        <button class="btn btn-primary w-100">Register</button>
-      </form>
-    </div></div>
-  </div>
+
+<div class="container">
+
+<div class="row justify-content-center align-items-center" style="min-height:85vh;">
+
+<div class="col-lg-6">
+
+<div class="card shadow-lg border-0 rounded-5 p-4">
+
+<div class="text-center mb-4">
+
+<h1 class="display-5 fw-bold text-primary">
+🌍 StormGuardAI
+</h1>
+
+<p class="text-muted">
+Join the AI Disaster Intelligence Platform
+</p>
+
 </div>
+
+<form method="post">
+
+<div class="mb-3">
+<label class="form-label">👤 Full Name</label>
+<input
+class="form-control form-control-lg"
+name="full_name"
+placeholder="Enter your full name"
+required>
+</div>
+
+<div class="mb-3">
+<label class="form-label">📧 Email Address</label>
+<input
+class="form-control form-control-lg"
+name="email"
+type="email"
+placeholder="Enter your email"
+required>
+</div>
+
+<div class="mb-3">
+<label class="form-label">🔒 Password</label>
+<input
+class="form-control form-control-lg"
+name="password"
+type="password"
+placeholder="Create password"
+required>
+</div>
+
+<div class="mb-4">
+<label class="form-label">🔐 Confirm Password</label>
+<input
+class="form-control form-control-lg"
+name="confirm_password"
+type="password"
+placeholder="Confirm password"
+required>
+</div>
+
+<button class="btn btn-primary btn-lg w-100 rounded-pill">
+
+🚀 Create Account
+
+</button>
+
+</form>
+
+<hr>
+
+<div class="text-center">
+
+Already have an account?
+
+<a href="/auth/login">
+
+Login Here
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
 {% endblock %}

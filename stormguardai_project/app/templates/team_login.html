@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+/* =========================================
+   STORMGUARDAI DISASTER TEAM LOGIN
+   ========================================= */
+
+.team-login-page {
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+/* Main container */
+
+.team-login-container {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 590px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    overflow: hidden;
+    border-radius: 30px;
+    background: #ffffff;
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.18);
+    border: 1px solid #e2e8f0;
+}
+
+/* =========================================
+   LEFT SIDE
+   ========================================= */
+
+.team-login-info {
+    position: relative;
+    overflow: hidden;
+    padding: 55px;
+    color: white;
+
+    background:
+        radial-gradient(
+            circle at 80% 15%,
+            rgba(6, 182, 212, 0.35),
+            transparent 30%
+        ),
+        linear-gradient(
+            145deg,
+            #020617,
+            #0f172a 45%,
+            #1e3a8a
+        );
+}
+
+.team-login-info::before {
+    content: "";
+    position: absolute;
+    width: 330px;
+    height: 330px;
+    border-radius: 50%;
+    right: -150px;
+    bottom: -150px;
+    background: rgba(37, 99, 235, 0.25);
+}
+
+.team-login-info::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    left: -90px;
+    top: -90px;
+    background: rgba(6, 182, 212, 0.12);
+}
+
+.team-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* Brand */
+
+.team-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 45px;
+}
+
+.team-brand-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.15);
+
+    font-size: 27px;
+}
+
+.team-brand-name {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.team-brand-subtitle {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: #93c5fd;
+    letter-spacing: 1.5px;
+}
+
+/* Heading */
+
+.team-heading {
+    font-size: 42px;
+    line-height: 1.1;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+.team-heading span {
+    color: #38bdf8;
+}
+
+.team-description {
+    max-width: 450px;
+    line-height: 1.7;
+    color: #cbd5e1;
+    font-size: 15px;
+}
+
+/* Feature list */
+
+.team-features {
+    margin-top: 35px;
+}
+
+.team-feature {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 17px;
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+.team-feature-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+
+    background: rgba(255,255,255,.1);
+}
+
+/* =========================================
+   RIGHT SIDE
+   ========================================= */
+
+.team-login-form-section {
+    padding: 55px 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+}
+
+.team-form {
+    width: 100%;
+    max-width: 390px;
+}
+
+.team-form-header {
+    margin-bottom: 30px;
+}
+
+.team-form-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 18px;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    font-size: 29px;
+
+    margin-bottom: 18px;
+}
+
+.team-form-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #0f172a;
+    margin-bottom: 7px;
+}
+
+.team-form-subtitle {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Form fields */
+
+.form-label-custom {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.team-input-wrapper {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.team-input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 17px;
+    z-index: 2;
+}
+
+.team-input {
+    width: 100%;
+    height: 52px;
+
+    padding: 0 15px 0 45px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+
+    outline: none;
+
+    font-size: 14px;
+
+    background: #f8fafc;
+
+    transition: all .2s ease;
+}
+
+.team-input:focus {
+    border-color: #2563eb;
+    background: white;
+
+    box-shadow:
+        0 0 0 4px rgba(37,99,235,.10);
+}
+
+/* Login button */
+
+.team-login-button {
+    width: 100%;
+    height: 54px;
+
+    border: none;
+    border-radius: 14px;
+
+    color: white;
+
+    font-size: 15px;
+    font-weight: 900;
+
+    cursor: pointer;
+
+    background:
+        linear-gradient(
+            135deg,
+            #1d4ed8,
+            #2563eb,
+            #0891b2
+        );
+
+    box-shadow:
+        0 12px 25px rgba(37,99,235,.25);
+
+    transition: all .2s ease;
+}
+
+.team-login-button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 16px 30px rgba(37,99,235,.32);
+}
+
+/* Security message */
+
+.security-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-top: 22px;
+    padding: 13px;
+
+    border-radius: 12px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Citizen login */
+
+.citizen-login {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.citizen-login a {
+    text-decoration: none;
+    font-weight: 800;
+    color: #2563eb;
+}
+
+.citizen-login a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+
+    .team-login-container {
+        grid-template-columns: 1fr;
+    }
+
+    .team-login-info {
+        padding: 40px 30px;
+    }
+
+    .team-login-form-section {
+        padding: 40px 30px;
+    }
+
+    .team-heading {
+        font-size: 34px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .team-login-info {
+        padding: 30px 22px;
+    }
+
+    .team-login-form-section {
+        padding: 30px 22px;
+    }
+
+    .team-heading {
+        font-size: 30px;
+    }
+
+}
+
+</style>
+
+
+<div class="team-login-page">
+
+    <div class="team-login-container">
+
+
+        <!-- =====================================
+             LEFT INFORMATION PANEL
+             ===================================== -->
+
+        <section class="team-login-info">
+
+            <div class="team-content">
+
+
+                <!-- BRAND -->
+
+                <div class="team-brand">
+
+                    <div class="team-brand-icon">
+                        🚨
+                    </div>
+
+                    <div>
+
+                        <div class="team-brand-name">
+                            StormGuardAI
+                        </div>
+
+                        <span class="team-brand-subtitle">
+                            DISASTER INTELLIGENCE PLATFORM
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HEADING -->
+
+                <h1 class="team-heading">
+
+                    Disaster Response
+                    <span>Command Center</span>
+
+                </h1>
+
+
+                <p class="team-description">
+
+                    Authorized disaster management personnel
+                    can monitor environmental conditions,
+                    emergency requests, IoT sensors and
+                    AI-powered risk predictions from one
+                    centralized command center.
+
+                </p>
+
+
+                <!-- FEATURES -->
+
+                <div class="team-features">
+
+
+                    <div class="team-feature">
+
+                        <div class="team-feature-icon">
+                            🌊
+                        </div>
+
+                        <span>
+                            Monitor live water-level sensors
+                        </span>
+
+                    </div>
+
+
+                    <div class="team-feature">
+
+                        <div class="team-feature-icon">
+                            🚨
+                        </div>
+
+                        <span>
+                            Respond to emergency SOS requests
+                        </span>
+
+                    </div>
+
+
+                    <div class="team-feature">
+
+                        <div class="team-feature-icon">
+                            🗺️
+                        </div>
+
+                        <span>
+                            Track disaster locations and shelters
+                        </span>
+
+                    </div>
+
+
+                    <div class="team-feature">
+
+                        <div class="team-feature-icon">
+                            🤖
+                        </div>
+
+                        <span>
+                            Monitor AI disaster-risk predictions
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             LOGIN FORM
+             ===================================== -->
+
+        <section class="team-login-form-section">
+
+            <div class="team-form">
+
+
+                <div class="team-form-header">
+
+                    <div class="team-form-icon">
+                        🔐
+                    </div>
+
+                    <h2 class="team-form-title">
+
+                        Team Login
+
+                    </h2>
+
+                    <p class="team-form-subtitle">
+
+                        Sign in to access the StormGuardAI
+                        emergency command center.
+
+                    </p>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form
+                    method="POST"
+                    action="{{ url_for('auth.team_login') }}"
+                >
+
+
+                    <!-- EMAIL -->
+
+                    <label class="form-label-custom">
+
+                        Official Email Address
+
+                    </label>
+
+                    <div class="team-input-wrapper">
+
+                        <span class="team-input-icon">
+                            📧
+                        </span>
+
+                        <input
+                            class="team-input"
+                            type="email"
+                            name="email"
+                            placeholder="team@example.com"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <label class="form-label-custom">
+
+                        Password
+
+                    </label>
+
+                    <div class="team-input-wrapper">
+
+                        <span class="team-input-icon">
+                            🔑
+                        </span>
+
+                        <input
+                            class="team-input"
+                            type="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- LOGIN -->
+
+                    <button
+                        type="submit"
+                        class="team-login-button"
+                    >
+
+                        🚨 ENTER COMMAND CENTER
+
+                    </button>
+
+
+                </form>
+
+
+                <!-- SECURITY -->
+
+                <div class="security-box">
+
+                    <span>
+                        🔒
+                    </span>
+
+                    <span>
+
+                        This portal is intended for authorized
+                        disaster management personnel only.
+                        Unauthorized access is not permitted.
+
+                    </span>
+
+                </div>
+
+
+                <!-- CITIZEN LOGIN -->
+
+                <div class="citizen-login">
+
+                    Are you a citizen?
+
+                    <a href="{{ url_for('auth.login') }}">
+
+                        Go to Citizen Login →
+
+                    </a>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

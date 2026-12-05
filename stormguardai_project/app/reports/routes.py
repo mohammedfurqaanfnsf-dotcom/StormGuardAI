@@ -1,10 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, current_app, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from app import db
 from app.models import UserReport
 from werkzeug.utils import secure_filename
 import os
-from app import create_app
+from uuid import uuid4
 
 reports_bp = Blueprint("reports", __name__)
 
@@ -17,9 +17,19 @@ def report_disaster():
         file = request.files.get("image")
         image_path = None
 
+        if not location_name or not description:
+            flash("Please provide a location and report description.", "danger")
+            return redirect(url_for("reports.report_disaster"))
+
         if file and file.filename:
             filename = secure_filename(file.filename)
-            upload_dir = create_app().config["UPLOAD_FOLDER"]
+            extension = os.path.splitext(filename)[1].lower()
+            if extension not in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
+                flash("Please upload a PNG, JPG, GIF, or WebP image.", "danger")
+                return redirect(url_for("reports.report_disaster"))
+
+            filename = f"{uuid4().hex}{extension}"
+            upload_dir = current_app.config["UPLOAD_FOLDER"]
             os.makedirs(upload_dir, exist_ok=True)
             full_path = os.path.join(upload_dir, filename)
             file.save(full_path)

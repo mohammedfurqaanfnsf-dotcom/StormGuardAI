@@ -1,70 +1,1558 @@
 {% extends "base.html" %}
+
 {% block content %}
-<h2 class="mb-4">User Dashboard</h2>
-<div class="row g-3">
-  <div class="col-lg-4">
-    <div class="card shadow-sm"><div class="card-body">
-      <h5>Latest Weather</h5>
-      {% if weather %}
-        <p><strong>Temp:</strong> {{ weather.temperature }} °C</p>
-        <p><strong>Humidity:</strong> {{ weather.humidity }}%</p>
-        <p><strong>Rainfall:</strong> {{ weather.rainfall }} mm</p>
-        <p><strong>Wind:</strong> {{ weather.wind_speed }} m/s</p>
-        <p><strong>Pressure:</strong> {{ weather.pressure }} hPa</p>
-        <p><strong>Condition:</strong> {{ weather.condition }}</p>
-      {% else %}
-        <p>No weather data yet.</p>
-      {% endif %}
-      <a class="btn btn-sm btn-outline-primary" href="/dashboard/refresh">Refresh & Predict</a>
-    </div></div>
-  </div>
-  <div class="col-lg-4">
-    <div class="card shadow-sm"><div class="card-body">
-      <h5>Latest Prediction</h5>
-      {% if prediction %}
-        <p><strong>Risk:</strong> {{ prediction.risk_level }}</p>
-        <p><strong>Probability:</strong> {{ prediction.risk_percentage }}%</p>
-        <span class="badge bg-{{ risk_to_badge(prediction.risk_level) }}">{{ prediction.risk_level }}</span>
-      {% else %}
-        <p>No prediction yet.</p>
-      {% endif %}
-    </div></div>
-  </div>
-  <div class="col-lg-4">
-    <div class="card shadow-sm"><div class="card-body">
-      <h5>Emergency Contacts</h5>
-      {% for c in emergency_contacts %}
-        <p class="mb-1">{{ c.label }}: {{ c.phone_number }}</p>
-      {% else %}
-        <p>No contacts configured.</p>
-      {% endfor %}
-    </div></div>
-  </div>
+
+<div class="sg-dashboard">
+
+    <!-- ================= HERO ================= -->
+    <section class="sg-hero">
+        <div class="sg-hero-content">
+
+            <div class="sg-eyebrow">
+                <span class="sg-logo-mark">🌍</span>
+                STORMGUARDAI • CITIZEN SAFETY
+            </div>
+
+            <h1>
+                Welcome, {{ current_user.full_name }} 👋
+            </h1>
+
+            <p>
+                Real-time weather monitoring, AI flood-risk analysis,
+                location intelligence and emergency safety tools.
+            </p>
+
+            <div class="sg-live-pill">
+                <span class="sg-live-dot"></span>
+                LIVE MONITORING ACTIVE
+            </div>
+
+        </div>
+
+        <div class="sg-hero-orb sg-orb-one"></div>
+        <div class="sg-hero-orb sg-orb-two"></div>
+    </section>
+
+
+    <!-- ================= LIVE CONTROL ================= -->
+    <section class="sg-toolbar">
+
+        <div>
+            <div class="sg-section-kicker">
+                REAL-TIME DATA
+            </div>
+
+            <h2>Live Monitoring</h2>
+
+            <p id="weatherLocationStatus">
+                Your current location will be used for live weather prediction.
+            </p>
+        </div>
+
+        <button
+            id="refreshPredictButton"
+            type="button"
+            class="sg-refresh-btn"
+        >
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span>Refresh Weather & Predict</span>
+        </button>
+
+    </section>
+
+
+    <!-- ================= MAIN DATA ================= -->
+    <div class="row g-4">
+
+        <!-- WEATHER -->
+        <div class="col-lg-4">
+
+            <div class="sg-card">
+
+                <div class="sg-card-head">
+
+                    <div class="sg-icon sg-blue">
+                        🌦️
+                    </div>
+
+                    <div>
+                        <h3>Live Weather</h3>
+                        <p>Current atmospheric conditions</p>
+                    </div>
+
+                    <span class="sg-live-mini">
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                {% if weather %}
+
+                <div class="sg-temperature-row">
+
+                    <div>
+
+                        <div class="sg-temperature">
+                            {{ weather.temperature|round(1) }}°
+                        </div>
+
+                        <div class="sg-condition">
+                            {{ weather.condition }}
+                        </div>
+
+                    </div>
+
+                    <div class="sg-weather-emoji">
+                        🌤️
+                    </div>
+
+                </div>
+
+
+                <div class="sg-weather-grid">
+
+                    <div class="sg-stat">
+
+                        <span>💧</span>
+
+                        <div>
+                            <strong>
+                                {{ weather.humidity|round(0) }}%
+                            </strong>
+
+                            <small>
+                                Humidity
+                            </small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="sg-stat">
+
+                        <span>🌧️</span>
+
+                        <div>
+                            <strong>
+                                {{ weather.rainfall|round(1) }} mm
+                            </strong>
+
+                            <small>
+                                Rainfall
+                            </small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="sg-stat">
+
+                        <span>💨</span>
+
+                        <div>
+                            <strong>
+                                {{ weather.wind_speed|round(1) }} m/s
+                            </strong>
+
+                            <small>
+                                Wind Speed
+                            </small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="sg-stat">
+
+                        <span>🧭</span>
+
+                        <div>
+                            <strong>
+                                {{ weather.pressure|round(0) }} hPa
+                            </strong>
+
+                            <small>
+                                Pressure
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="sg-data-source">
+
+                    <span class="sg-check">
+                        ✓
+                    </span>
+
+                    Live weather data received
+
+                </div>
+
+                {% else %}
+
+                <div class="sg-empty">
+
+                    <div>🌦️</div>
+
+                    <strong>
+                        Weather not loaded
+                    </strong>
+
+                    <p>
+                        Click "Refresh Weather & Predict" to retrieve
+                        current weather conditions.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- AI FLOOD RISK -->
+        <div class="col-lg-4">
+
+            <div class="sg-card">
+
+                <div class="sg-card-head">
+
+                    <div class="sg-icon sg-purple">
+                        🤖
+                    </div>
+
+                    <div>
+                        <h3>AI Flood Risk</h3>
+                        <p>Machine-learning assessment</p>
+                    </div>
+
+                </div>
+
+
+                {% if prediction %}
+
+                <div class="sg-risk-top">
+
+                    <div>
+
+                        <div class="sg-risk-number">
+                            {{ prediction.risk_percentage|round(1) }}%
+                        </div>
+
+                        <div class="sg-muted">
+                            Estimated localized risk
+                        </div>
+
+                    </div>
+
+
+                    <span
+                        class="sg-risk-badge sg-risk-{{ prediction.risk_level|lower }}"
+                    >
+                        {{ prediction.risk_level }}
+                    </span>
+
+                </div>
+
+
+                <div class="sg-risk-track">
+
+                    <div
+                        class="sg-risk-fill sg-risk-fill-{{ prediction.risk_level|lower }}"
+                        style="width: {{ [prediction.risk_percentage, 100]|min }}%;"
+                    ></div>
+
+                </div>
+
+
+                <div class="sg-risk-message">
+
+                    <span>🧠</span>
+
+                    <div>
+
+                        <strong>
+                            AI analysis complete
+                        </strong>
+
+                        <p>
+                            The Random Forest model analyzed the
+                            latest available weather observations.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="sg-empty">
+
+                    <div>🤖</div>
+
+                    <strong>
+                        Prediction not available
+                    </strong>
+
+                    <p>
+                        Refresh live weather to generate an AI
+                        flood-risk prediction.
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- SENSOR -->
+        <div class="col-lg-4">
+
+            <div class="sg-card">
+
+                <div class="sg-card-head">
+
+                    <div class="sg-icon sg-cyan">
+                        🌊
+                    </div>
+
+                    <div>
+                        <h3>Water-Level Sensor</h3>
+                        <p>IoT monitoring</p>
+                    </div>
+
+                </div>
+
+
+                {% if latest_sensor %}
+
+                <div class="sg-sensor-status">
+
+                    <span>
+                        Connection
+                    </span>
+
+                    <strong
+                        class="{% if latest_sensor.status|lower == 'online' %}
+                        sg-online
+                        {% else %}
+                        sg-offline
+                        {% endif %}"
+                    >
+                        ● {{ latest_sensor.status }}
+                    </strong>
+
+                </div>
+
+
+                <div class="sg-water-number">
+                    {{ latest_sensor.water_level|round(1) }}%
+                </div>
+
+                <div class="sg-muted">
+                    Current water level
+                </div>
+
+
+                <div class="sg-water-track">
+
+                    <div
+                        class="sg-water-fill"
+                        style="width: {{ [latest_sensor.water_level, 100]|min }}%;"
+                    ></div>
+
+                </div>
+
+
+                <small class="sg-muted">
+                    📍 {{ latest_sensor.location_name }}
+                </small>
+
+                {% else %}
+
+                <div class="sg-empty">
+
+                    <div>📡</div>
+
+                    <strong>
+                        Waiting for sensor data
+                    </strong>
+
+                    <p>
+                        No live water-level sensor reading is
+                        currently available.
+                    </p>
+
+                    <span class="sg-neutral-badge">
+                        IoT integration ready
+                    </span>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= LOCATION ================= -->
+    <section class="sg-section">
+
+        <div class="sg-section-title">
+
+            <div>
+
+                <div class="sg-section-kicker">
+                    HYPERLOCAL MONITORING
+                </div>
+
+                <h2>
+                    📍 Your Current Location
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <div class="col-lg-8">
+
+                <div class="sg-card">
+
+                    <div class="sg-card-head">
+
+                        <div class="sg-icon sg-green">
+                            📍
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Browser GPS
+                            </h3>
+
+                            <p>
+                                Your device location
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="locationStatus"
+                        class="sg-location-box"
+                    >
+
+                        <div class="sg-location-icon">
+                            📍
+                        </div>
+
+                        <strong>
+                            Location not detected
+                        </strong>
+
+                        <p>
+                            Allow location access to enable
+                            hyperlocal monitoring.
+                        </p>
+
+                    </div>
+
+
+                    <div
+                        class="sg-location-values"
+                        id="locationValues"
+                        hidden
+                    >
+
+                        <div>
+
+                            <span>
+                                Latitude
+                            </span>
+
+                            <strong id="latitudeValue">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Longitude
+                            </span>
+
+                            <strong id="longitudeValue">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Accuracy
+                            </span>
+
+                            <strong id="accuracyValue">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        id="getLocationButton"
+                        type="button"
+                        class="sg-secondary-btn"
+                    >
+
+                        <i class="fa-solid fa-location-crosshairs"></i>
+
+                        Detect My Location
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-lg-4">
+
+                <div class="sg-card">
+
+                    <div class="sg-card-head">
+
+                        <div class="sg-icon sg-green">
+                            🛡️
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Privacy
+                            </h3>
+
+                            <p>
+                                Location control
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="sg-privacy-text">
+
+                        StormGuardAI requests browser location
+                        when a location-based feature needs it.
+                        Your browser controls the permission.
+
+                    </p>
+
+
+                    <div class="sg-privacy-note">
+
+                        🔒 Browser-controlled location access
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= EMERGENCY ================= -->
+    <section class="sg-section">
+
+        <div class="sg-section-title">
+
+            <div>
+
+                <div class="sg-section-kicker">
+                    SAFETY TOOLS
+                </div>
+
+                <h2>
+                    🚨 Emergency Center
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- SOS -->
+            <div class="col-lg-4">
+
+                <div class="sg-card sg-sos-card">
+
+                    <div class="sg-card-head">
+
+                        <div class="sg-icon sg-white">
+                            🚨
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Emergency SOS
+                            </h3>
+
+                            <p>
+                                Request immediate assistance
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <p>
+                        Send an emergency request through the
+                        StormGuardAI emergency workflow.
+                    </p>
+
+
+                    <a
+                        href="/dashboard/sos"
+                        class="sg-sos-btn"
+                    >
+                        🚨 SEND EMERGENCY SOS
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- CONTACTS -->
+            <div class="col-lg-4">
+
+                <div class="sg-card">
+
+                    <div class="sg-card-head">
+
+                        <div class="sg-icon sg-red">
+                            ☎️
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Emergency Contacts
+                            </h3>
+
+                            <p>
+                                Assistance numbers
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    {% for c in emergency_contacts %}
+
+                    <div class="sg-contact">
+
+                        <strong>
+                            {{ c.label }}
+                        </strong>
+
+                        <a href="tel:{{ c.phone_number }}">
+                            📞 {{ c.phone_number }}
+                        </a>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="sg-empty sg-small-empty">
+
+                        <div>
+                            ☎️
+                        </div>
+
+                        <p>
+                            No emergency contacts configured.
+                        </p>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+           <!-- =========================================================
+     MY LATEST SOS
+     ========================================================= -->
+
+<div class="col-lg-4">
+
+    <div class="sg-card">
+
+        <div class="card-heading">
+
+            <div class="card-icon">
+                🆘
+            </div>
+
+            <div>
+
+                <h5>
+                    My Latest SOS
+                </h5>
+
+                <small>
+                    Emergency response status
+                </small>
+
+            </div>
+
+        </div>
+
+
+        {% if latest_sos %}
+
+            <!-- STATUS -->
+
+            <div class="mb-3">
+
+                <strong>
+                    Status:
+                </strong>
+
+                {% if latest_sos.status|lower == "responding" %}
+
+                    <span class="badge bg-danger">
+                        🚑 RESPONDING
+                    </span>
+
+                {% elif latest_sos.status|lower == "resolved" %}
+
+                    <span class="badge bg-success">
+                        ✅ RESOLVED
+                    </span>
+
+                {% elif latest_sos.status|lower == "pending" %}
+
+                    <span class="badge bg-warning text-dark">
+                        ⏳ PENDING
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-secondary">
+                        {{ latest_sos.status }}
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- RESPONSE MESSAGE -->
+
+            {% if latest_sos.status|lower == "responding" %}
+
+                <div class="alert alert-danger">
+
+                    <strong>
+                        🚨 Disaster Team Responding
+                    </strong>
+
+                    <p class="mb-0 mt-2">
+
+                        Your SOS request has been received
+                        and is currently being handled by
+                        the StormGuardAI Disaster Response Team.
+
+                    </p>
+
+                </div>
+
+
+            {% elif latest_sos.status|lower == "resolved" %}
+
+                <div class="alert alert-success">
+
+                    <strong>
+                        ✅ Emergency Resolved
+                    </strong>
+
+                    <p class="mb-0 mt-2">
+
+                        Your SOS incident has been resolved
+                        by the Disaster Response Team.
+
+                    </p>
+
+                </div>
+
+
+            {% else %}
+
+                <div class="alert alert-warning">
+
+                    <strong>
+                        ⏳ SOS Request Pending
+                    </strong>
+
+                    <p class="mb-0 mt-2">
+
+                        Your emergency request has been sent.
+                        Please stay in a safe location while
+                        the Disaster Team reviews your request.
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- GPS -->
+
+            <div class="mt-3">
+
+                <strong>
+                    📍 Shared GPS Location
+                </strong>
+
+                <div class="text-muted mt-1">
+
+                    {{ latest_sos.latitude }},
+                    {{ latest_sos.longitude }}
+
+                </div>
+
+            </div>
+
+
+            <!-- MAP -->
+
+            {% if latest_sos.latitude and latest_sos.longitude %}
+
+                <a
+                    href="https://www.google.com/maps?q={{ latest_sos.latitude }},{{ latest_sos.longitude }}"
+                    target="_blank"
+                    class="btn btn-primary w-100 mt-3"
+                >
+
+                    🗺️ View My Emergency Location
+
+                </a>
+
+            {% endif %}
+
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    🟢
+                </div>
+
+                <strong>
+                    No Active SOS
+                </strong>
+
+                <p>
+                    You currently have no
+                    emergency requests.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
 </div>
 
-<div class="row mt-3 g-3">
-  <div class="col-lg-6">
-    <div class="card shadow-sm"><div class="card-body">
-      <h5>Recent Alerts</h5>
-      {% for alert in alerts %}
-        <div class="border rounded p-2 mb-2">
-          <strong>{{ alert.title }}</strong><br>
-          <small>{{ alert.message }}</small>
+    <!-- ================= QUICK ACCESS ================= -->
+    <section class="sg-section">
+
+        <div class="sg-section-title">
+
+            <div>
+
+                <div class="sg-section-kicker">
+                    NAVIGATION
+                </div>
+
+                <h2>
+                    ⚡ Quick Access
+                </h2>
+
+            </div>
+
         </div>
-      {% else %}
-        <p>No alerts yet.</p>
-      {% endfor %}
-    </div></div>
-  </div>
-  <div class="col-lg-6">
-    <div class="card shadow-sm"><div class="card-body">
-      <h5>Recent Reports</h5>
-      {% for report in reports %}
-        <p class="mb-1"><strong>{{ report.location_name }}</strong> — {{ report.description[:80] }}</p>
-      {% else %}
-        <p>No reports yet.</p>
-      {% endfor %}
-    </div></div>
-  </div>
+
+
+        <div class="row g-4">
+
+            <div class="col-6 col-lg-3">
+
+                <a
+                    href="/maps/"
+                    class="sg-quick-link"
+                >
+
+                    <div class="sg-card sg-quick-card">
+
+                        <div class="sg-quick-icon">
+                            🗺️
+                        </div>
+
+                        <h3>
+                            Live Disaster Map
+                        </h3>
+
+                        <p>
+                            View your current location and
+                            mapped safety information.
+                        </p>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-6 col-lg-3">
+
+                <a
+                    href="/reports/"
+                    class="sg-quick-link"
+                >
+
+                    <div class="sg-card sg-quick-card">
+
+                        <div class="sg-quick-icon">
+                            📸
+                        </div>
+
+                        <h3>
+                            Report Disaster
+                        </h3>
+
+                        <p>
+                            Submit a disaster report with
+                            location details.
+                        </p>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-6 col-lg-3">
+
+                <a
+                    href="/alerts/"
+                    class="sg-quick-link"
+                >
+
+                    <div class="sg-card sg-quick-card">
+
+                        <div class="sg-quick-icon">
+                            🔔
+                        </div>
+
+                        <h3>
+                            Emergency Alerts
+                        </h3>
+
+                        <p>
+                            Review warnings and safety instructions.
+                        </p>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-6 col-lg-3">
+
+                <a
+                    href="/maps/"
+                    class="sg-quick-link"
+                >
+
+                    <div class="sg-card sg-quick-card">
+
+                        <div class="sg-quick-icon">
+                            🛡️
+                        </div>
+
+                        <h3>
+                            Safety Map
+                        </h3>
+
+                        <p>
+                            Open the map for location-based tools.
+                        </p>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= ALERTS + REPORTS ================= -->
+    <section class="sg-section">
+
+        <div class="row g-4">
+
+            <!-- ALERTS -->
+            <div class="col-lg-6">
+
+                <div class="sg-card">
+
+                    <div class="sg-card-head">
+
+                        <div class="sg-icon sg-orange">
+                            🔔
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Recent Emergency Alerts
+                            </h3>
+
+                            <p>
+                                Latest alerts for your account
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    {% for alert in alerts %}
+
+                    <div class="sg-alert">
+
+                        <div class="sg-alert-icon">
+                            ⚠️
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                {{ alert.title }}
+                            </strong>
+
+                            <p>
+                                {{ alert.message }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="sg-empty sg-small-empty">
+
+                        <div>
+                            🟢
+                        </div>
+
+                        <strong>
+                            No active alerts
+                        </strong>
+
+                        <p>
+                            No emergency alerts are currently
+                            available for your account.
+                        </p>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- REPORTS -->
+            <div class="col-lg-6">
+
+                <div class="sg-card">
+
+                    <div class="sg-card-head">
+
+                        <div class="sg-icon sg-blue">
+                            📋
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                My Recent Reports
+                            </h3>
+
+                            <p>
+                                Disaster reports submitted by you
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    {% for report in reports %}
+
+                    <div class="sg-report">
+
+                        <strong>
+                            📍 {{ report.location_name }}
+                        </strong>
+
+                        <p>
+                            {{ report.description[:140] }}
+                        </p>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="sg-empty sg-small-empty">
+
+                        <div>
+                            📋
+                        </div>
+
+                        <strong>
+                            No reports submitted
+                        </strong>
+
+                        <p>
+                            Your disaster reports will appear here.
+                        </p>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
+
+
+<!-- =====================================================
+     STORMGUARDAI LOCATION + WEATHER REFRESH SCRIPT
+     ===================================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    console.log("🌍 StormGuardAI dashboard loaded");
+
+    const refreshButton =
+        document.getElementById("refreshPredictButton");
+
+    const refreshStatus =
+        document.getElementById("weatherLocationStatus");
+
+    const locationButton =
+        document.getElementById("getLocationButton");
+
+    const locationStatus =
+        document.getElementById("locationStatus");
+
+    const locationValues =
+        document.getElementById("locationValues");
+
+    const latitudeValue =
+        document.getElementById("latitudeValue");
+
+    const longitudeValue =
+        document.getElementById("longitudeValue");
+
+    const accuracyValue =
+        document.getElementById("accuracyValue");
+
+
+    /* =================================================
+       GET BROWSER LOCATION
+       ================================================= */
+
+    function getCurrentLocation(success, failure) {
+
+        if (!navigator.geolocation) {
+
+            failure({
+                code: 0
+            });
+
+            return;
+        }
+
+
+        navigator.geolocation.getCurrentPosition(
+
+            success,
+
+            failure,
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+
+        );
+
+    }
+
+
+    /* =================================================
+       SHOW LOCATION
+       ================================================= */
+
+    function displayLocation(position) {
+
+        const latitude =
+            position.coords.latitude;
+
+        const longitude =
+            position.coords.longitude;
+
+        const accuracy =
+            position.coords.accuracy;
+
+
+        latitudeValue.textContent =
+            latitude.toFixed(6);
+
+        longitudeValue.textContent =
+            longitude.toFixed(6);
+
+        accuracyValue.textContent =
+            Math.round(accuracy) + " m";
+
+
+        locationValues.hidden = false;
+
+
+        locationStatus.className =
+            "sg-location-success";
+
+
+        locationStatus.innerHTML =
+
+            "<strong>📍 Location detected successfully</strong>" +
+
+            "<span>" +
+            "Your browser provided your current GPS coordinates." +
+            "</span>";
+
+    }
+
+
+    /* =================================================
+       LOCATION ERROR
+       ================================================= */
+
+    function handleLocationError(error) {
+
+        locationValues.hidden = true;
+
+
+        if (error.code === 1) {
+
+            locationStatus.innerHTML =
+
+                "<strong>🚫 Location permission denied</strong>" +
+
+                "<span>" +
+                "Allow location access in your browser and try again." +
+                "</span>";
+
+        }
+
+        else if (error.code === 2) {
+
+            locationStatus.innerHTML =
+
+                "<strong>⚠️ Location unavailable</strong>" +
+
+                "<span>" +
+                "Your device could not determine your position." +
+                "</span>";
+
+        }
+
+        else if (error.code === 3) {
+
+            locationStatus.innerHTML =
+
+                "<strong>⏱️ Location request timed out</strong>" +
+
+                "<span>" +
+                "Please try again." +
+                "</span>";
+
+        }
+
+        else {
+
+            locationStatus.innerHTML =
+
+                "<strong>❌ Location services unavailable</strong>" +
+
+                "<span>" +
+                "Please check your browser location settings." +
+                "</span>";
+
+        }
+
+
+        locationStatus.className =
+            "sg-location-error";
+
+    }
+
+
+    /* =================================================
+       DETECT MY LOCATION BUTTON
+       ================================================= */
+
+    if (locationButton) {
+
+        locationButton.addEventListener(
+            "click",
+            function () {
+
+                locationButton.disabled = true;
+
+
+                locationButton.innerHTML =
+
+                    '<i class="fa-solid fa-spinner fa-spin"></i> ' +
+                    'Detecting...';
+
+
+                locationStatus.className =
+                    "sg-location-loading";
+
+
+                locationStatus.innerHTML =
+
+                    "<strong>📍 Detecting your location...</strong>" +
+
+                    "<span>" +
+                    "Please allow the browser location request." +
+                    "</span>";
+
+
+                getCurrentLocation(
+
+                    function (position) {
+
+                        displayLocation(position);
+
+
+                        locationButton.disabled = false;
+
+
+                        locationButton.innerHTML =
+
+                            '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                            'Detect My Location';
+
+                    },
+
+
+                    function (error) {
+
+                        handleLocationError(error);
+
+
+                        locationButton.disabled = false;
+
+
+                        locationButton.innerHTML =
+
+                            '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                            'Detect My Location';
+
+                    }
+
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =================================================
+       REFRESH WEATHER + AI PREDICTION
+       ================================================= */
+
+    if (refreshButton) {
+
+        refreshButton.addEventListener(
+            "click",
+            function () {
+
+                console.log(
+                    "🔥 Refresh Weather & Predict clicked"
+                );
+
+
+                refreshButton.disabled = true;
+
+
+                refreshButton.innerHTML =
+
+                    '<i class="fa-solid fa-spinner fa-spin"></i> ' +
+                    'Detecting location...';
+
+
+                refreshStatus.textContent =
+                    "📍 Getting your real location...";
+
+
+                getCurrentLocation(
+
+                    function (position) {
+
+                        const latitude =
+                            position.coords.latitude;
+
+                        const longitude =
+                            position.coords.longitude;
+
+
+                        console.log(
+                            "📍 Latitude:",
+                            latitude
+                        );
+
+                        console.log(
+                            "📍 Longitude:",
+                            longitude
+                        );
+
+
+                        refreshStatus.textContent =
+                            "🌦️ Location detected. Fetching live weather...";
+
+
+                        const refreshUrl =
+
+                            "/dashboard/refresh?lat=" +
+
+                            encodeURIComponent(latitude) +
+
+                            "&lon=" +
+
+                            encodeURIComponent(longitude);
+
+
+                        console.log(
+                            "🌐 Request:",
+                            refreshUrl
+                        );
+
+
+                        window.location.href =
+                            refreshUrl;
+
+                    },
+
+
+                    function (error) {
+
+                        console.error(
+                            "❌ Location error:",
+                            error
+                        );
+
+
+                        refreshButton.disabled = false;
+
+
+                        refreshButton.innerHTML =
+
+                            '<i class="fa-solid fa-location-crosshairs"></i> ' +
+                            'Refresh Weather & Predict';
+
+
+                        handleLocationError(error);
+
+
+                        refreshStatus.textContent =
+                            "❌ Unable to get your current location.";
+
+                    }
+
+                );
+
+            }
+        );
+
+    }
+
+});
+
+</script>
+
 {% endblock %}
